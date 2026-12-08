@@ -2,7 +2,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
-import { theme } from '../../styles/theme';
+import { media, theme } from '../../styles/theme';
 
 // Bande de très grands visuels qui déborde de l'écran et glisse au scroll
 const ITEMS = [
@@ -18,6 +18,20 @@ const Section = styled.section`
   background: ${theme.color.white};
   padding-bottom: clamp(64px, 9vw, 140px);
   overflow: hidden;
+
+  /* Mobile / tablette : simple carrousel qu'on fait glisser au doigt */
+  ${media.md} {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: ${theme.gutter};
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
 `;
 
 const Track = styled(motion.div)`
@@ -25,6 +39,12 @@ const Track = styled(motion.div)`
   gap: clamp(10px, 1.2vw, 20px);
   width: max-content;
   padding-left: ${theme.gutter};
+
+  ${media.md} {
+    /* Pas d'animation au scroll : la bande reste fixe, c'est le doigt qui la fait défiler */
+    transform: none !important;
+    padding-right: ${theme.gutter};
+  }
 `;
 
 const Item = styled(Link)`
@@ -43,6 +63,16 @@ const Item = styled(Link)`
 
   &:hover img {
     transform: scale(1.03);
+  }
+
+  /* Hauteur réduite : chaque visuel tient en entier dans la largeur de l'écran */
+  ${media.md} {
+    height: 50vw;
+    scroll-snap-align: start;
+
+    &:hover img {
+      transform: none;
+    }
   }
 `;
 
