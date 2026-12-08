@@ -9,7 +9,7 @@ export const theme = {
     night: '#131313',
     nightSoft: '#8C8A86',
     nightLine: 'rgba(255, 255, 255, 0.16)',
-    accent: '#F26B3A',
+    accent: '#BC43A4',
   },
   font: {
     sans: "'Geist', 'Helvetica Neue', Helvetica, Arial, sans-serif",

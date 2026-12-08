@@ -1,10 +1,30 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import { profile } from '../data/profile';
 import { media, theme } from '../styles/theme';
 
-const Bar = styled.header`
+/*
+ * Texte « négatif » : chaque lettre devient noire sur un fond clair et blanche
+ * sur un fond foncé, pixel par pixel, sans fond derrière la barre.
+ *
+ * Un seul calque en `difference` donnerait des couleurs sur les fonds colorés
+ * (bleu sur orange…). On empile donc la même barre plusieurs fois, chaque copie
+ * mélangée avec la page à travers la forme des lettres :
+ *   1. saturation (gris)   → passe ce qu'il y a derrière les lettres en niveaux de gris
+ *   2. color-burn  (#8C8C8C) ┐ poussent ce gris vers le noir ou le blanc
+ *   3. color-dodge (#E5E5E5) ┘ (seuil autour de 50 % de luminosité)
+ *   4. difference  (blanc) → inverse : fond clair → lettres noires, fond foncé → blanches
+ * Seul le dernier calque est cliquable et lu par les lecteurs d'écran.
+ */
+const LAYERS = [
+  { blend: 'saturation', color: '#808080' },
+  { blend: 'color-burn', color: '#8C8C8C' },
+  { blend: 'color-dodge', color: '#E5E5E5' },
+  { blend: 'difference', color: '#FFFFFF' },
+] as const;
+
+const Bar = styled.header<{ $blend: string; $color: string }>`
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 50;
@@ -12,17 +32,16 @@ const Bar = styled.header`
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   padding: 22px ${theme.gutter};
-  color: #fff;
-  mix-blend-mode: difference;
+  color: ${(p) => p.$color};
+  mix-blend-mode: ${(p) => p.$blend};
   pointer-events: none;
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-
-  &[data-hidden='true'] {
-    transform: translateY(-110%);
-  }
 
   a {
     pointer-events: auto;
+  }
+
+  &[inert] a {
+    pointer-events: none;
   }
 
   ${media.md} {
@@ -74,7 +93,7 @@ const Nav = styled.nav`
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  a:hover::after {
+  a[data-hover='true']::after {
     transform: scaleX(1);
     transform-origin: left;
   }
@@ -86,38 +105,51 @@ const Nav = styled.nav`
   }
 `;
 
-/** Masque l'en-tête quand on descend, le réaffiche dès qu'on remonte. */
-function useHideOnScroll() {
-  const [hidden, setHidden] = useState(false);
-  useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - last) < 6) return;
-      setHidden(y > last && y > 160);
-      last = y;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-  return hidden;
-}
+const NAV_LINKS = [
+  { key: 'projets', label: 'Projets', to: '/#projets' },
+  { key: 'a-propos', label: 'À propos', to: '/#a-propos', className: 'hide-sm' },
+] as const;
 
 export function SiteHeader() {
-  const hidden = useHideOnScroll();
+  // Le survol est partagé entre les calques pour que le soulignement reste noir ou blanc.
+  const [hovered, setHovered] = useState<string | null>(null);
+  const hoverProps = (key: string, interactive: boolean) => ({
+    'data-hover': hovered === key,
+    ...(interactive && {
+      onMouseEnter: () => setHovered(key),
+      onMouseLeave: () => setHovered(null),
+    }),
+  });
+
   return (
-    <Bar data-hidden={hidden}>
-      <Name to="/">{profile.name}</Name>
-      <Role>
-        {profile.role} — {profile.location.split(',')[0]}
-      </Role>
-      <Nav aria-label="Navigation principale">
-        <Link to="/#projets">Projets</Link>
-        <Link to="/#a-propos" className="hide-sm">
-          À propos
-        </Link>
-        <a href={`mailto:${profile.email}`}>Email ↗</a>
-      </Nav>
-    </Bar>
+    <>
+      {LAYERS.map((layer, i) => {
+        const interactive = i === LAYERS.length - 1;
+        return (
+          <Bar
+            key={layer.blend}
+            $blend={layer.blend}
+            $color={layer.color}
+            inert={!interactive}
+            aria-hidden={!interactive || undefined}
+          >
+            <Name to="/">{profile.name}</Name>
+            <Role>
+              {profile.role} — {profile.location.split(',')[0]}
+            </Role>
+            <Nav aria-label={interactive ? 'Navigation principale' : undefined}>
+              {NAV_LINKS.map((l) => (
+                <Link key={l.key} to={l.to} className={'className' in l ? l.className : undefined} {...hoverProps(l.key, interactive)}>
+                  {l.label}
+                </Link>
+              ))}
+              <a href={`mailto:${profile.email}`} {...hoverProps('email', interactive)}>
+                Email ↗
+              </a>
+            </Nav>
+          </Bar>
+        );
+      })}
+    </>
   );
 }

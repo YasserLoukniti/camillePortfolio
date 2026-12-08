@@ -4,7 +4,8 @@
  * Pour changer une phrase : modifier `text`. Une étape = une phrase.
  */
 
-export type Frame = 'none' | 'laptop' | 'phone' | 'card';
+/** outline : simple contour gris clair, pour les images à fond blanc */
+export type Frame = 'none' | 'laptop' | 'phone' | 'card' | 'outline';
 
 export interface Shot {
   src: string;
@@ -31,10 +32,10 @@ export interface Shot {
  * focus    : focus composant sur fond sombre
  * brand    : logo + palette (utilise `project.brand`)
  * duo      : section compacte, deux blocs côte à côte (image + phrase), utilise `blocks`
- * cascade  : écrans d'un parcours décalés en diagonale sur scène sombre, légendes numérotées
+ * showcase : un écran mis en avant au centre, les autres en retrait sur les côtés (clic = au centre)
  * results  : texte + visuel plein cadre (1re image de `shots`), chiffres facultatifs dans `stats`
  */
-export type StepLayout = 'bleed' | 'overflow' | 'split' | 'phones' | 'mosaic' | 'focus' | 'brand' | 'duo' | 'cascade' | 'results';
+export type StepLayout = 'bleed' | 'overflow' | 'split' | 'phones' | 'mosaic' | 'focus' | 'brand' | 'duo' | 'showcase' | 'results';
 
 export interface Step {
   title: string;
@@ -45,6 +46,10 @@ export interface Step {
   kicker?: string;
   /** Blocs de la mise en page `duo` */
   blocks?: { title: string; text: string; shot: Shot }[];
+  /** Petite mention sous les visuels (mise en page `mosaic`), ex. « Chiffres indicatifs » */
+  note?: string;
+  /** Largeur maximale des visuels (mise en page `mosaic`), ex. 'min(1040px, 80%)' */
+  maxWidth?: string;
   /** Chiffres de la mise en page `results` (facultatifs) */
   stats?: { value: string; label: string }[];
 }
@@ -101,6 +106,12 @@ export const projects: Project[] = [
     problem:
       "PlayPlay proposait déjà de créer des vidéos avec un avatar IA, mais les équipes marketing l'utilisaient très peu.",
     banner: { src: '/img/playplay/banner.webp', position: '50% 50%' },
+    // Vignette 4/3 de l'accueil : bannière entière, prolongée par les couleurs de ses bords haut et bas
+    cover: {
+      src: '/img/playplay/banner.webp',
+      fit: 'contain',
+      bg: 'linear-gradient(#B454FF 0 50%, #FA6269 50% 100%)',
+    },
     hover: { src: '/img/playplay/pick-avatar.webp' },
     colors: { tint: '#E6D9FF', ink: '#260A47', soft: '#F4EEFF', deep: '#1B0B33', accent: '#B353FF' },
     intro: { src: '/media/playplay.mp4', alt: 'Présentation du studio PlayPlay', frame: 'laptop', video: true, aspect: '16 / 9', maxWidth: '1080px' },
@@ -109,10 +120,12 @@ export const projects: Project[] = [
         title: 'Partir des usagers',
         text: 'Comprendre le faible usage : analyse du design existant et des retours utilisateurs.',
         layout: 'mosaic',
+        note: '(Chiffres indicatifs)',
+        maxWidth: 'min(1040px, 80%)',
         shots: [
           { src: '/img/playplay/existant.webp', ratio: 1.5, alt: "Analyse de l'existant : répartition de l'espace à l'écran", caption: "Carte des espaces de l'existant" },
-          { src: '/img/playplay/data.webp', ratio: 0.48, alt: 'Données et retours sur les avatars IA', caption: 'Data & feedback', frame: 'card' },
-          { src: '/img/playplay/retours.webp', ratio: 0.211, alt: 'Signaux clients classés par impact', caption: 'Signaux CSM', frame: 'card' },
+          { src: '/img/playplay/data.webp', ratio: 0.48, alt: 'Données et retours sur les avatars IA', caption: 'Data & feedback', frame: 'outline' },
+          { src: '/img/playplay/retours.webp', ratio: 0.211, alt: 'Signaux clients classés par impact', caption: 'Signaux CSM', frame: 'outline' },
         ],
       },
       {
@@ -120,14 +133,14 @@ export const projects: Project[] = [
         text: "J'ai proposé plusieurs pistes de design, puis un user flow validé avec l'équipe.",
         layout: 'overflow',
         shots: [
-          { src: '/img/playplay/user-flow.webp', alt: 'User flow cible de la génération d’avatar', caption: 'User flow cible', frame: 'card' },
           { src: '/img/playplay/solutions.webp', alt: 'Différentes solutions de design proposées', caption: 'Pistes de design comparées' },
+          { src: '/img/playplay/user-flow.webp', alt: 'User flow cible de la génération d’avatar', caption: 'User flow cible', frame: 'outline' },
         ],
       },
       {
         title: 'Concevoir dans le design system',
         text: "L'utilisateur choisit son avatar, sa voix, puis écrit son script.",
-        layout: 'cascade',
+        layout: 'showcase',
         shots: [
           { src: '/img/playplay/pick-avatar.webp', alt: 'Étape 1 : choix de l’avatar', ratio: 2.13, caption: 'Choisir son avatar, ou importer le sien.' },
           { src: '/img/playplay/pick-voice.webp', alt: 'Étape 2 : choix de la voix', ratio: 2.13, caption: 'Choisir une langue et une voix.' },
@@ -136,7 +149,7 @@ export const projects: Project[] = [
       },
       {
         title: 'Résultats',
-        text: "La nouvelle version a été très bien accueillie en interne. La démo a été envoyée à toute l'équipe commerciale pour la présenter aux clients.",
+        text: "La nouvelle version a été très bien accueillie. La démo a été envoyée à toute l'équipe commerciale pour la présenter aux clients.",
         layout: 'results',
         shots: [
           {
@@ -156,7 +169,7 @@ export const projects: Project[] = [
         blocks: [
           {
             title: 'Design system',
-            text: "J'ai conçu le panneau Format pour 5 ratios vidéo, avec tous ses états, et je l'ai documenté dans le design system.",
+            text: 'Exemple de panneau du design system : je documente chaque état et composant.',
             shot: { src: '/img/playplay/format-panel.webp', alt: 'Composant Format panel et ses variantes' },
           },
           {
@@ -389,8 +402,8 @@ export const projects: Project[] = [
     ],
     problem:
       "Refondre le site web de Greenscale pour qu'il applique lui-même les engagements de la startup : sobriété et accessibilité.",
-    banner: { src: '/img/greenscale/banner.webp', fit: 'contain', bg: '#2E5A37' },
-    cover: { src: '/img/greenscale/banner.webp', fit: 'contain', bg: '#2E5A37' },
+    banner: { src: '/img/greenscale/banner-logo.webp', bg: '#084440' },
+    cover: { src: '/img/greenscale/banner-logo.webp', fit: 'contain', bg: '#084440' },
     hover: { src: '/img/greenscale/site.webp' },
     colors: { tint: '#D3E5DC', ink: '#073F3B', soft: '#EAF2EE', deep: '#062B28', accent: '#346865' },
     steps: [

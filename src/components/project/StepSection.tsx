@@ -4,8 +4,8 @@ import { media, theme } from '../../styles/theme';
 import { Shot } from '../mockups/Shot';
 import { Reveal } from '../Reveal';
 import { BrandBlock } from './BrandBlock';
-import { Cascade } from './Cascade';
 import { ScaleIn } from './ScaleIn';
+import { Showcase } from './Showcase';
 
 interface StepProps {
   step: Step;
@@ -277,20 +277,43 @@ const Cell = styled.div<{ $ratio: number }>`
   }
 `;
 
+// Largeur maximale facultative des visuels (la mention reste calée sur leur bord droit)
+const Frame = styled.div<{ $max?: string }>`
+  max-width: ${(p) => p.$max ?? 'none'};
+  margin: 0 auto;
+
+  ${media.md} {
+    max-width: none;
+  }
+`;
+
+// Petite mention sous les visuels (ex. « Chiffres indicatifs »)
+const Note = styled.p`
+  margin-top: clamp(20px, 2.4vw, 36px);
+  font-family: ${theme.font.mono};
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: ${theme.color.inkSoft};
+  text-align: right;
+`;
+
 function Mosaic({ step, label }: StepProps) {
   return (
     <Pad $bg={theme.color.paper}>
       <Head label={label} step={step} />
       <Visuals>
-        <Row $single={step.shots.length === 1}>
-          {step.shots.map((s: ShotData, i) => (
-            <Cell key={s.src} $ratio={s.ratio ?? 1}>
-              <Reveal delay={i * 0.06}>
-                <Shot shot={s} />
-              </Reveal>
-            </Cell>
-          ))}
-        </Row>
+        <Frame $max={step.maxWidth}>
+          <Row $single={step.shots.length === 1}>
+            {step.shots.map((s: ShotData, i) => (
+              <Cell key={s.src} $ratio={s.ratio ?? 1}>
+                <Reveal delay={i * 0.06}>
+                  <Shot shot={s} />
+                </Reveal>
+              </Cell>
+            ))}
+          </Row>
+          {step.note && <Note>{step.note}</Note>}
+        </Frame>
       </Visuals>
     </Pad>
   );
@@ -570,13 +593,13 @@ function Results({ step, label, project }: StepProps) {
   );
 }
 
-/* ---------- cascade : écrans d'un parcours décalés en diagonale, sur scène sombre ---------- */
+/* ---------- showcase : un écran mis en avant, les autres en retrait, sur scène sombre ---------- */
 
-function CascadeStep({ step, label, project }: StepProps) {
+function ShowcaseStep({ step, label, project }: StepProps) {
   return (
     <Pad $bg={project.colors.deep} $fg="#fff">
       <Head label={label} step={step} />
-      <Cascade shots={step.shots} />
+      <Showcase shots={step.shots} glow={project.colors.accent} />
     </Pad>
   );
 }
@@ -599,7 +622,7 @@ const LAYOUTS = {
   focus: Focus,
   brand: Brand,
   duo: Duo,
-  cascade: CascadeStep,
+  showcase: ShowcaseStep,
   results: Results,
 };
 

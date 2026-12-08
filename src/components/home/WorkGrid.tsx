@@ -107,29 +107,6 @@ const Caption = styled.div`
   }
 `;
 
-const FeatureCaption = styled(Caption)`
-  padding-left: ${theme.gutter};
-  padding-bottom: clamp(32px, 4vw, 56px);
-  align-items: flex-start;
-
-  .tagline {
-    flex: 1;
-    max-width: 26ch;
-    margin-left: auto;
-    font-size: clamp(1.25rem, 2.2vw, 2rem);
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-  }
-
-  ${media.sm} {
-    flex-direction: column;
-
-    .tagline {
-      margin-left: 0;
-    }
-  }
-`;
-
 const Grid = styled.div<{ $cols: number }>`
   display: grid;
   grid-template-columns: repeat(${(p) => p.$cols}, 1fr);
@@ -163,11 +140,11 @@ function TileImage({ project, aspect, wide = false }: { project: Project; aspect
   );
 }
 
-function ProjectTile({ project, aspect }: { project: Project; aspect: string }) {
+function ProjectTile({ project, aspect, wide = false }: { project: Project; aspect: string; wide?: boolean }) {
   return (
     <Reveal>
       <Tile to={`/projets/${project.slug}`}>
-        <TileImage project={project} aspect={aspect} />
+        <TileImage project={project} aspect={aspect} wide={wide} />
         <Caption>
           <div>
             <div className="client">
@@ -185,7 +162,6 @@ function ProjectTile({ project, aspect }: { project: Project; aspect: string }) 
 export function WorkGrid() {
   const main = projects.filter((p) => p.tier === 'main');
   const side = projects.filter((p) => p.tier === 'side');
-  const [feature, ...rest] = main;
 
   return (
     <Section id="projets">
@@ -194,25 +170,9 @@ export function WorkGrid() {
         <span>({String(main.length).padStart(2, '0')})</span>
       </Head>
 
-      <Reveal>
-        <Tile to={`/projets/${feature.slug}`}>
-          <TileImage project={feature} aspect="2 / 1" wide />
-          <FeatureCaption>
-            <div>
-              <div className="client">
-                {feature.client} : {feature.title}
-              </div>
-              <div className="year">{feature.meta[0].value} · {feature.year}</div>
-            </div>
-            <p className="tagline">{feature.teaser ?? feature.tagline}</p>
-            <span className="arrow">→</span>
-          </FeatureCaption>
-        </Tile>
-      </Reveal>
-
-      <Grid $cols={rest.length}>
-        {rest.map((p) => (
-          <ProjectTile key={p.slug} project={p} aspect="1 / 1.04" />
+      <Grid $cols={2}>
+        {main.map((p) => (
+          <ProjectTile key={p.slug} project={p} aspect="4 / 3" wide />
         ))}
       </Grid>
 

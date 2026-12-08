@@ -117,6 +117,16 @@ const Plain = styled.div`
   }
 `;
 
+/* Contour gris clair discret : distingue une image à fond blanc du fond de la page */
+const Outline = styled(Plain)`
+  outline: 1px solid rgba(22, 21, 20, 0.055);
+  outline-offset: -1px;
+
+  img {
+    display: block;
+  }
+`;
+
 const Figure = styled.figure`
   width: 100%;
 `;
@@ -163,6 +173,12 @@ export function Shot({ shot, eager, className }: { shot: ShotData; eager?: boole
       <Card>
         <Visual shot={shot} eager={eager} />
       </Card>
+    );
+  } else if (frame === 'outline') {
+    body = (
+      <Outline>
+        <Visual shot={shot} eager={eager} />
+      </Outline>
     );
   } else {
     body = (
