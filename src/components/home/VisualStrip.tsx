@@ -65,9 +65,9 @@ const Item = styled(Link)`
     transform: scale(1.03);
   }
 
-  /* Hauteur réduite : chaque visuel tient en entier dans la largeur de l'écran */
+  /* Hauteur réduite : chaque visuel, même le plus large (studio, ~2:1), tient en entier dans l'écran */
   ${media.md} {
-    height: 50vw;
+    height: 44vw;
     scroll-snap-align: start;
 
     &:hover img {
