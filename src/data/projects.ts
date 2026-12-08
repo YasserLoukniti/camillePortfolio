@@ -44,8 +44,11 @@ export interface Step {
   shots: Shot[];
   /** Remplace le numéro (ex. « Focus composant ») ; l'étape n'est alors pas numérotée */
   kicker?: string;
-  /** Blocs de la mise en page `duo` */
-  blocks?: { title: string; text: string; shot: Shot }[];
+  /** Blocs de la mise en page `duo` (image + légende). Le titre est facultatif ;
+   *  avec `shot.ratio`, les colonnes suivent la largeur des images pour qu'elles aient la même hauteur */
+  blocks?: { title?: string; text: string; shot: Shot }[];
+  /** Mise en page `duo` : petit label au-dessus de `text` (ex. « Contexte ») */
+  textLabel?: string;
   /** Petite mention sous les visuels (mise en page `mosaic`), ex. « Chiffres indicatifs » */
   note?: string;
   /** Mise en page `focus` : la rangée de détails s'affiche avant le grand visuel */
@@ -164,20 +167,27 @@ export const projects: Project[] = [
       },
       {
         kicker: 'Aussi chez PlayPlay',
-        title: 'Aussi chez PlayPlay',
-        text: '',
+        title: 'Conformité IA : un watermark multilingue',
+        textLabel: 'Contexte',
+        text: "Avec la nouvelle réglementation sur l'IA (AI Act), les contenus générés par IA doivent être identifiables pour les clients.",
         layout: 'duo',
         shots: [],
         blocks: [
           {
-            title: 'Design system',
-            text: 'Exemple de panneau du design system : je documente chaque état et composant.',
-            shot: { src: '/img/playplay/format-panel.webp', alt: 'Composant Format panel et ses variantes' },
+            text: 'Le watermark intégré au design system : états et composants',
+            shot: {
+              src: '/img/playplay/watermark.webp',
+              alt: 'Composant AI Watermark du design system : variantes en anglais, français et allemand, 2 tailles et 2 styles',
+              ratio: 2400 / 1946,
+            },
           },
           {
-            title: 'Watermark IA',
-            text: "J'ai conçu avec le juridique un watermark IA en 3 langues, 2 tailles et 2 styles, pour se conformer à la nouvelle loi IA (AI Act).",
-            shot: { src: '/img/playplay/watermark.webp', alt: 'Composant AI Watermark en français, anglais et allemand' },
+            text: 'Côté utilisateur, le watermark peut être positionné sur les vidéos librement',
+            shot: {
+              src: '/img/playplay/watermark-placement.webp',
+              alt: "Studio PlayPlay : watermark « AI Generated » placé sur une vidéo, depuis la bibliothèque d'éléments",
+              ratio: 2400 / 1167,
+            },
           },
         ],
       },

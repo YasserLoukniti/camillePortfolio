@@ -408,21 +408,46 @@ function Focus({ step, label, project }: StepProps) {
 const DuoSection = styled.section<{ $bg: string }>`
   background: ${(p) => p.$bg};
   color: #fff;
-  padding: clamp(56px, 6vw, 96px) ${theme.gutter};
+  padding: clamp(72px, 8vw, 128px) ${theme.gutter};
 `;
 
+/* Hiérarchie : titre (niveau 1) → contexte (niveau 2) → légendes (niveau 3) */
 const DuoTitle = styled.h2`
-  font-size: clamp(1.7rem, 3vw, 3rem);
+  max-width: 24ch;
+  font-size: clamp(1.9rem, 3.6vw, 3.6rem);
   font-weight: 500;
-  line-height: 1.06;
+  line-height: 1.04;
   letter-spacing: -0.035em;
+  text-wrap: balance;
 `;
 
-const DuoGrid = styled.div`
+const DuoIntro = styled.div`
+  max-width: 54ch;
+  margin-top: clamp(28px, 3vw, 44px);
+
+  h3 {
+    font-family: ${theme.font.mono};
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.55;
+  }
+
+  p {
+    margin-top: 10px;
+    font-size: clamp(1.02rem, 1.2vw, 1.15rem);
+    line-height: 1.5;
+    opacity: 0.8;
+  }
+`;
+
+// $cols : colonnes proportionnelles aux ratios des images (même hauteur pour toutes)
+const DuoGrid = styled.div<{ $cols: string }>`
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: ${(p) => p.$cols};
   gap: clamp(16px, 2vw, 32px);
-  margin-top: clamp(24px, 3vw, 40px);
+  margin-top: clamp(40px, 5vw, 72px);
 
   ${media.md} {
     grid-template-columns: minmax(0, 1fr);
@@ -432,12 +457,12 @@ const DuoGrid = styled.div`
 const DuoBlock = styled.article`
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
 `;
 
-const DuoMedia = styled.div`
+const DuoMedia = styled.div<{ $ratio?: number }>`
   overflow: hidden;
-  aspect-ratio: 16 / 11;
+  aspect-ratio: ${(p) => p.$ratio ?? '16 / 11'};
   border-radius: clamp(8px, 0.9vw, 14px);
   background: rgba(255, 255, 255, 0.06);
 
@@ -446,11 +471,6 @@ const DuoMedia = styled.div`
     height: 100%;
     object-fit: cover;
     object-position: top center;
-    transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  &:hover img {
-    transform: scale(1.03);
   }
 `;
 
@@ -470,33 +490,48 @@ const DuoText = styled.div`
   }
 
   p {
-    font-size: clamp(1rem, 1.25vw, 1.2rem);
-    line-height: 1.35;
-    letter-spacing: -0.01em;
+    font-size: 14px;
+    line-height: 1.45;
+    opacity: 0.65;
   }
 
   ${media.sm} {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
+
+  /* Légende seule, sans titre */
+  &:not(:has(h3)) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 0;
+    border-top: 0;
+  }
 `;
 
 function Duo({ step, project }: StepProps) {
+  const blocks = step.blocks ?? [];
+  const cols = blocks.map((b) => `minmax(0, ${b.shot.ratio ?? 1}fr)`).join(' ');
   return (
     <DuoSection $bg={project.colors.deep}>
       <Reveal>
-        <DuoTitle>{step.title}</DuoTitle>
+        <DuoTitle>{frenchSpacing(step.title)}</DuoTitle>
+        {step.text && (
+          <DuoIntro>
+            {step.textLabel && <h3>{step.textLabel}</h3>}
+            <p>{frenchSpacing(step.text)}</p>
+          </DuoIntro>
+        )}
       </Reveal>
-      <DuoGrid>
-        {step.blocks?.map((b, i) => (
-          <Reveal key={b.title} delay={i * 0.08}>
+      <DuoGrid $cols={cols}>
+        {blocks.map((b, i) => (
+          <Reveal key={b.shot.src} delay={i * 0.08}>
             <DuoBlock>
-              <DuoMedia>
+              <DuoMedia $ratio={b.shot.ratio}>
                 <img src={b.shot.src} alt={b.shot.alt} loading="lazy" decoding="async" />
               </DuoMedia>
               <DuoText>
-                <h3>{b.title}</h3>
-                <p>{b.text}</p>
+                {b.title && <h3>{b.title}</h3>}
+                <p>{frenchSpacing(b.text)}</p>
               </DuoText>
             </DuoBlock>
           </Reveal>
