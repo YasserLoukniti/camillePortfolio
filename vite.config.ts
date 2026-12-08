@@ -6,6 +6,10 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 4202,
-    open: true
+    open: true,
+    watch: {
+      // Sources brutes (non utilisées par le site) : des fichiers verrouillés en cours de copie font planter le watcher
+      ignored: ['**/public/projects/**'],
+    },
   }
 })

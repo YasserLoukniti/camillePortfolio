@@ -1,29 +1,29 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { GlobalStyles } from './styles/GlobalStyles';
 import { Analytics } from '@vercel/analytics/react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ContactFooter } from './components/ContactFooter';
+import { ScrollManager } from './components/ScrollManager';
+import { SiteHeader } from './components/SiteHeader';
 import Home from './pages/Home';
-import ProjectDetail from './pages/ProjectDetail';
-import WeNeeds from './pages/WeNeeds';
-import WeNeedsWidgets from './pages/WeNeedsWidgets';
-import WeNeedsInterview from './pages/WeNeedsInterview';
-import WeNeedsDashboard from './pages/WeNeedsDashboard';
-import EDF from './pages/EDF';
+import ProjectPage from './pages/ProjectPage';
+import { GlobalStyles } from './styles/GlobalStyles';
 
 function App() {
   return (
-    <Router>
+    <BrowserRouter>
       <GlobalStyles />
       <Analytics />
+      <ScrollManager />
+      <SiteHeader />
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/project/:projectId" element={<ProjectDetail />} />
-        <Route path="/weneeds" element={<WeNeeds />} />
-        <Route path="/weneeds/widgets" element={<WeNeedsWidgets />} />
-        <Route path="/weneeds/interview" element={<WeNeedsInterview />} />
-        <Route path="/weneeds/dashboard" element={<WeNeedsDashboard />} />
-        <Route path="/edf" element={<EDF />} />
+        <Route path="/projets/:slug" element={<ProjectPage />} />
+        {/* Anciennes URLs */}
+        <Route path="/weneeds/*" element={<Navigate to="/projets/weneeds" replace />} />
+        <Route path="/edf" element={<Navigate to="/projets/edf" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </Router>
+      <ContactFooter />
+    </BrowserRouter>
   );
 }
 

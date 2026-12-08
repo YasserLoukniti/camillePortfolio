@@ -1,29 +1,15 @@
-import React from 'react';
-import Header from '../components/layout/Header';
-import Hero from '../components/layout/Hero';
-import Projects from '../components/sections/Projects';
-import Skills from '../components/sections/Skills';
-import About from '../components/sections/About';
-import Contact from '../components/sections/Contact';
-import Footer from '../components/layout/Footer';
+import { About } from '../components/home/About';
+import { Hero } from '../components/home/Hero';
+import { VisualStrip } from '../components/home/VisualStrip';
+import { WorkGrid } from '../components/home/WorkGrid';
 
-const Home: React.FC = () => {
-  // Scroll to top on mount
-  React.useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
+export default function Home() {
   return (
-    <>
-      <Header />
+    <main>
       <Hero />
-      <Projects />
-      <Skills />
+      <VisualStrip />
+      <WorkGrid />
       <About />
-      <Contact />
-      <Footer />
-    </>
+    </main>
   );
-};
-
-export default Home;
+}

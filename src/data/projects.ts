@@ -1,0 +1,425 @@
+/*
+ * Tout le contenu des études de cas vit ici.
+ * Pour changer un visuel : remplacer `src` (les fichiers sont dans public/img/…).
+ * Pour changer une phrase : modifier `text`. Une étape = une phrase.
+ */
+
+export type Frame = 'none' | 'laptop' | 'phone' | 'card';
+
+export interface Shot {
+  src: string;
+  alt: string;
+  frame?: Frame;
+  caption?: string;
+  /** Format de l'écran dans un mockup laptop (par défaut 16 / 10) */
+  aspect?: string;
+  /** Fond de la zone autour du visuel */
+  bg?: string;
+  video?: boolean;
+  /** Largeur / hauteur de l'image : sert à aligner les visuels d'une mosaïque sur la même hauteur */
+  ratio?: number;
+  /** Largeur maximale du visuel principal (ex. '960px') */
+  maxWidth?: string;
+}
+
+/*
+ * bleed    : visuel principal pleine largeur, les suivants en grille de 2
+ * overflow : texte collant à gauche, visuels qui débordent de l'écran à droite
+ * split    : écran coupé en deux, visuel sur un aplat coloré / texte
+ * phones   : rangée de téléphones
+ * mosaic   : un grand visuel + des visuels secondaires
+ * focus    : focus composant sur fond sombre
+ * brand    : logo + palette (utilise `project.brand`)
+ * duo      : section compacte, deux blocs côte à côte (image + phrase), utilise `blocks`
+ * flow     : parcours utilisateur en étapes (stepper + écran qui change), utilise `blocks`
+ * results  : texte + visuel plein cadre (1re image de `shots`), chiffres facultatifs dans `stats`
+ */
+export type StepLayout = 'bleed' | 'overflow' | 'split' | 'phones' | 'mosaic' | 'focus' | 'brand' | 'duo' | 'flow' | 'results';
+
+export interface Step {
+  title: string;
+  text: string;
+  layout: StepLayout;
+  shots: Shot[];
+  /** Remplace le numéro (ex. « Focus composant ») ; l'étape n'est alors pas numérotée */
+  kicker?: string;
+  /** Blocs des mises en page `duo` et `flow` */
+  blocks?: { title: string; text: string; shot: Shot }[];
+  /** Chiffres de la mise en page `results` (facultatifs) */
+  stats?: { value: string; label: string }[];
+}
+
+export interface Swatch {
+  name: string;
+  hex: string;
+  dark?: boolean;
+}
+
+export interface Project {
+  slug: string;
+  client: string;
+  title: string;
+  tagline: string;
+  /** Texte sous la grande vignette de l'accueil (par défaut : tagline) */
+  teaser?: string;
+  year: string;
+  tier: 'main' | 'side';
+  meta: { label: string; value: string }[];
+  problem: string;
+  banner: { src: string; position?: string; fit?: 'cover' | 'contain'; bg?: string };
+  /** Vignette de la page d'accueil (par défaut : la bannière) */
+  cover?: { src: string; position?: string; fit?: 'cover' | 'contain'; bg?: string };
+  /** Interface affichée au survol de la vignette, sur la teinte du projet */
+  hover?: { src: string };
+  colors: {
+    tint: string; // bloc d'en-tête
+    ink: string; // texte sur la teinte
+    soft: string; // fond des étapes
+    deep: string; // fond des focus composants
+    accent: string;
+  };
+  intro?: Shot;
+  steps: Step[];
+  brand?: { logo: string; logoBg: string; swatches: Swatch[] };
+}
+
+export const projects: Project[] = [
+  {
+    slug: 'playplay',
+    client: 'PlayPlay',
+    title: 'Avatar IA',
+    tagline: 'Repenser la création de vidéos avec un avatar IA.',
+    teaser: "Concevoir l'avatar IA d'un studio vidéo utilisé par les grands groupes",
+    year: '2026',
+    tier: 'main',
+    meta: [
+      { label: 'Rôle', value: 'Product Designer' },
+      { label: 'Année', value: '2026' },
+      { label: 'Équipe', value: 'Squad PM + tech lead' },
+      { label: 'Contexte', value: 'Studio vidéo utilisé par 3 000+ entreprises (EDF, Airbus, Thales…)' },
+    ],
+    problem:
+      "PlayPlay proposait déjà de créer des vidéos avec un avatar IA, mais les équipes marketing l'utilisaient très peu.",
+    banner: { src: '/img/playplay/banner.webp', position: '50% 50%' },
+    hover: { src: '/img/playplay/pick-avatar.webp' },
+    colors: { tint: '#E6D9FF', ink: '#260A47', soft: '#F4EEFF', deep: '#1B0B33', accent: '#B353FF' },
+    intro: { src: '/media/playplay.mp4', alt: 'Présentation du studio PlayPlay', frame: 'laptop', video: true, aspect: '16 / 9', maxWidth: '1080px' },
+    steps: [
+      {
+        title: 'Partir des usagers',
+        text: 'Comprendre le faible usage : analyse du design existant et des retours utilisateurs.',
+        layout: 'mosaic',
+        shots: [
+          { src: '/img/playplay/existant.webp', ratio: 1.5, alt: "Analyse de l'existant : répartition de l'espace à l'écran", caption: "Carte des espaces de l'existant" },
+          { src: '/img/playplay/data.webp', ratio: 0.48, alt: 'Données et retours sur les avatars IA', caption: 'Data & feedback', frame: 'card' },
+          { src: '/img/playplay/retours.webp', ratio: 0.211, alt: 'Signaux clients classés par impact', caption: 'Signaux CSM', frame: 'card' },
+        ],
+      },
+      {
+        title: 'Explorer les pistes',
+        text: "J'ai proposé plusieurs pistes de design, puis un user flow validé avec l'équipe.",
+        layout: 'overflow',
+        shots: [
+          { src: '/img/playplay/user-flow.webp', alt: 'User flow cible de la génération d’avatar', caption: 'User flow cible', frame: 'card' },
+          { src: '/img/playplay/solutions.webp', alt: 'Différentes solutions de design proposées', caption: 'Pistes de design comparées' },
+        ],
+      },
+      {
+        title: 'Concevoir dans le design system',
+        text: "L'utilisateur choisit son avatar, sa voix, puis écrit son script.",
+        layout: 'flow',
+        shots: [],
+        blocks: [
+          {
+            title: 'Avatar',
+            text: 'Choisir un avatar du catalogue, ou importer le sien.',
+            shot: { src: '/img/playplay/pick-avatar.webp', alt: 'Étape 1 : choix de l’avatar', frame: 'laptop', aspect: '2.13 / 1' },
+          },
+          {
+            title: 'Voix',
+            text: 'Choisir une langue et une voix, avec un aperçu audio.',
+            shot: { src: '/img/playplay/pick-voice.webp', alt: 'Étape 2 : choix de la voix', frame: 'laptop', aspect: '2.13 / 1' },
+          },
+          {
+            title: 'Script',
+            text: 'Écrire ce que dit l’avatar, régler la vitesse, puis générer.',
+            shot: { src: '/img/playplay/write-script.webp', alt: 'Étape 3 : écriture du script', frame: 'laptop', aspect: '2.13 / 1' },
+          },
+        ],
+      },
+      {
+        title: 'Résultats',
+        text: "La nouvelle version a été très bien accueillie en interne. La démo a été envoyée à toute l'équipe commerciale pour la présenter aux clients.",
+        layout: 'results',
+        shots: [
+          {
+            src: '/img/playplay/logo-white.webp',
+            alt: 'Logo PlayPlay',
+            // Dégradé de marque PlayPlay recréé en CSS (net à toutes les tailles)
+            bg: 'radial-gradient(70% 60% at 95% 92%, #FF8A3D 0%, rgba(240, 100, 110, 0.85) 32%, rgba(227, 94, 150, 0) 72%), radial-gradient(55% 50% at 0% 0%, rgba(98, 92, 255, 0.95) 0%, rgba(98, 92, 255, 0) 70%), #A04DFF',
+          },
+        ],
+      },
+      {
+        kicker: 'Aussi chez PlayPlay',
+        title: 'Aussi chez PlayPlay',
+        text: '',
+        layout: 'duo',
+        shots: [],
+        blocks: [
+          {
+            title: 'Design system',
+            text: "J'ai conçu le panneau Format pour 5 ratios vidéo, avec tous ses états, et je l'ai documenté dans le design system.",
+            shot: { src: '/img/playplay/format-panel.webp', alt: 'Composant Format panel et ses variantes' },
+          },
+          {
+            title: 'Watermark IA',
+            text: "J'ai conçu avec le juridique un watermark IA en 3 langues, 2 tailles et 2 styles, pour se conformer à la nouvelle loi IA (AI Act).",
+            shot: { src: '/img/playplay/watermark.webp', alt: 'Composant AI Watermark en français, anglais et allemand' },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'weneeds',
+    client: 'Weneeds',
+    title: 'Interview IA',
+    tagline: "Un recrutement augmenté par l'IA, qui reste humain.",
+    year: '2024',
+    tier: 'main',
+    meta: [
+      { label: 'Rôle', value: 'Product Designer & gestion produit' },
+      { label: 'Année', value: '2024 — 2025' },
+      { label: 'Équipe', value: 'Seule designer, avec 4 développeurs' },
+      { label: 'Contexte', value: 'Startup SaaS B2B · direction artistique complète' },
+    ],
+    problem:
+      'Les recruteurs de PME manquent de temps pour trier les candidatures, et le CV ne suffit pas à repérer les bons profils.',
+    banner: { src: '/img/weneeds/banner.webp', position: '50% 40%' },
+    cover: { src: '/img/weneeds/banner.webp', position: '36% 50%' },
+    hover: { src: '/img/weneeds/assistant.webp' },
+    colors: { tint: '#C7CAFF', ink: '#222222', soft: '#F4F4F4', deep: '#222222', accent: '#696FF9' },
+    brand: {
+      logo: '/img/weneeds/logo.webp',
+      logoBg: '#696FF9',
+      swatches: [
+        { name: 'Rose', hex: '#FFC3D4' },
+        { name: 'Gris clair', hex: '#F4F4F4' },
+        { name: 'Encre', hex: '#222222', dark: true },
+        { name: 'Blanc', hex: '#FDFDFD' },
+        { name: 'Indigo', hex: '#696FF9', dark: true },
+        { name: 'Lavande', hex: '#C7CAFF' },
+      ],
+    },
+    steps: [
+      {
+        title: 'Créer la marque',
+        text: "Toute la direction artistique : un logo qui sourit et une palette douce, à l'opposé des outils RH froids.",
+        layout: 'brand',
+        shots: [],
+      },
+      {
+        title: 'Un onboarding qui fait le travail',
+        text: "Le candidat importe son CV ou son profil LinkedIn : l'IA remplit son profil à sa place, en quelques secondes.",
+        layout: 'phones',
+        shots: [
+          { src: '/img/weneeds/onboarding.webp', alt: 'Onboarding mobile', frame: 'phone', caption: 'Onboarding' },
+          { src: '/img/weneeds/experience.webp', alt: 'Expérience générée par l’IA', frame: 'phone', caption: 'Expérience pré-remplie' },
+          { src: '/img/weneeds/widgets.webp', alt: 'Widgets recommandés', frame: 'phone', caption: 'Widgets recommandés' },
+        ],
+      },
+      {
+        title: "L'interview IA",
+        text: "Une interview IA en dix questions remplace l'appel de pré-qualification de 15 minutes.",
+        layout: 'split',
+        shots: [{ src: '/img/weneeds/interview.webp', alt: "Interview IA d'un candidat sur mobile" }],
+      },
+      {
+        kicker: 'Focus composant',
+        title: 'Widgets modulaires',
+        text: "Des widgets pour qu'un profil raconte plus qu'un CV.",
+        layout: 'focus',
+        shots: [
+          { src: '/img/weneeds/formulaire.webp', alt: 'Formulaire du widget Citations de motivation, étape par étape', caption: 'Widget Citations · création en 5 écrans' },
+          { src: '/img/weneeds/widgets-catalogue.webp', alt: 'Catalogue de widgets sur mobile', frame: 'phone', caption: 'Catalogue de widgets' },
+          { src: '/img/weneeds/profil.webp', alt: 'Profil candidat composé de widgets', caption: 'Profil candidat' },
+        ],
+      },
+      {
+        title: 'Le dashboard recruteur',
+        text: "Le recruteur voit d'un coup d'œil les forces du candidat, ses points de vigilance et les questions à poser en entretien.",
+        layout: 'split',
+        shots: [
+          { src: '/img/weneeds/dashboard.webp', alt: 'Dashboard recruteur' },
+        ],
+      },
+      {
+        title: 'Un assistant, pas un robot',
+        text: "Recruteurs et candidats posent leurs questions à l'assistant. Il répond et les informe sur leurs rendez-vous et leur matching.",
+        layout: 'mosaic',
+        shots: [
+          { src: '/img/weneeds/assistant.webp', ratio: 1.76, alt: 'Assistant Weneeds sur desktop', frame: 'card' },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'edf',
+    client: 'EDF',
+    title: 'Pilotage énergie',
+    tagline: 'Rendre pilotable un produit énergétique complexe, sans ingénieur.',
+    year: '2022',
+    tier: 'main',
+    meta: [
+      { label: 'Rôle', value: 'Chargée design & communication' },
+      { label: 'Année', value: '2022 — 2023' },
+      { label: 'Équipe', value: 'Produit & tech' },
+      { label: 'Contexte', value: 'Agregio Solutions, filiale du groupe EDF · SaaS B2B énergie' },
+    ],
+    problem:
+      "L'équipe technique paramétrait chaque site client à la main. Le produit ne pouvait pas passer à l'échelle.",
+    banner: { src: '/img/edf/banner.webp', position: '50% 50%' },
+    hover: { src: '/img/edf/dashboard.webp' },
+    colors: { tint: '#DCEBCF', ink: '#173311', soft: '#EEF5E7', deep: '#0F2410', accent: '#54A034' },
+    steps: [
+      {
+        title: 'Donner envie de tester',
+        text: 'Une landing page qui propose une simulation gratuite pour dimensionner son projet avec batterie.',
+        layout: 'mosaic',
+        shots: [
+          { src: '/img/edf/landing.webp', ratio: 1.16, alt: 'Landing page StorAdvisor', frame: 'card' },
+          { src: '/img/edf/connexion.webp', ratio: 1.794, alt: 'Demande d’accès gratuit à StorAdvisor', frame: 'card' },
+        ],
+      },
+      {
+        title: 'Paramétrer sans ingénieur',
+        text: 'Le client paramètre lui-même son site, étape par étape, dans un formulaire simple.',
+        layout: 'overflow',
+        shots: [{ src: '/img/edf/ems.webp', alt: 'Configuration EMS en self-service', frame: 'laptop', aspect: '1.19 / 1' }],
+      },
+      {
+        title: 'Rendre la donnée lisible',
+        text: "Un tableau de bord qui montre les flux d'énergie en temps réel, pour que les décideurs comprennent leur projet.",
+        layout: 'bleed',
+        shots: [{ src: '/img/edf/dashboard.webp', alt: 'Dashboard de pilotage énergétique', frame: 'laptop', aspect: '1.15 / 1', maxWidth: '900px' }],
+      },
+    ],
+  },
+  {
+    slug: 'pole-emploi',
+    client: 'Pôle Emploi',
+    title: 'Emploi Store',
+    tagline: "Des parcours sur-mesure pour chaque demandeur d'emploi.",
+    year: '2023',
+    tier: 'main',
+    meta: [
+      { label: 'Rôle', value: 'UX/UI Designer' },
+      { label: 'Année', value: '2023' },
+      { label: 'Usagers', value: 'Conseillers et demandeurs d’emploi' },
+      { label: 'Contexte', value: 'Service public · aujourd’hui France Travail' },
+    ],
+    problem:
+      'Pour chaque demandeur, les conseillers piochaient parmi des dizaines de services numériques pour construire un accompagnement.',
+    banner: { src: '/img/france-travail/banner.webp', position: '50% 50%' },
+    cover: { src: '/img/france-travail/banner.webp', position: '50% 50%' },
+    hover: { src: '/img/france-travail/resultats.webp' },
+    colors: { tint: '#F9DCEA', ink: '#1E2A5E', soft: '#FBEFF5', deep: '#141C43', accent: '#F19FC5' },
+    steps: [
+      {
+        title: 'Partir des conseillers',
+        text: 'Des entretiens avec les conseillers pour comprendre comment ils construisent un accompagnement au quotidien.',
+        layout: 'overflow',
+        shots: [{ src: '/img/france-travail/espace-conseiller.webp', alt: 'Espace conseiller', frame: 'card' }],
+      },
+      {
+        title: 'Composer un package',
+        text: 'Le conseiller assemble un package de services adapté au projet du demandeur, ou le génère en quelques clics.',
+        layout: 'split',
+        shots: [{ src: '/img/france-travail/resultats.webp', alt: 'Résultat : package de services généré', frame: 'card' }],
+      },
+      {
+        title: 'Tout retrouver',
+        // À VALIDER
+        text: 'Les packages se retrouvent par projet, prêts à être modifiés ou envoyés au demandeur.',
+        layout: 'overflow',
+        shots: [{ src: '/img/france-travail/packages.webp', alt: 'Mes packages favoris', frame: 'card' }],
+      },
+    ],
+  },
+  {
+    slug: 'listes-populaires',
+    client: 'Listes Populaires',
+    title: 'Plateforme civique',
+    tagline: "Des listes électorales, lisibles en un coup d'œil.",
+    year: '2026',
+    tier: 'side',
+    meta: [
+      { label: 'Rôle', value: 'Product Designer' },
+      { label: 'Année', value: '2026' },
+      { label: 'Équipe', value: 'Lead dev + porteur de projet' },
+      { label: 'Contexte', value: 'Projet bénévole · civic tech' },
+    ],
+    // À VALIDER : qui consulte la plateforme et ce qu'il doit y trouver
+    problem:
+      'Citoyens, journalistes et associations doivent pouvoir suivre les inscriptions et radiations sur les listes électorales de leur commune.',
+    banner: { src: '/img/listes-pop/banner.webp', position: '50% 50%' },
+    hover: { src: '/img/listes-pop/dataviz.webp' },
+    colors: { tint: '#FBD5EF', ink: '#4A0B32', soft: '#FDEDF8', deep: '#2B0820', accent: '#E559A8' },
+    steps: [
+      {
+        title: 'Cartographier tous les parcours',
+        text: 'Tous les parcours posés à plat avant le moindre pixel.',
+        layout: 'bleed',
+        shots: [{ src: '/img/listes-pop/wireframes.webp', alt: 'Tous les user flows en wireframe' }],
+      },
+      {
+        title: "Donner envie d'entrer",
+        // À VALIDER : ce que la landing doit faire comprendre tout de suite
+        text: 'Suivre les listes, être alerté d’un changement, contribuer : les trois actions sont visibles dès l’arrivée.',
+        layout: 'overflow',
+        shots: [{ src: '/img/listes-pop/landing.webp', alt: 'Landing page Listes Populaires', frame: 'laptop', aspect: '1.25 / 1' }],
+      },
+      {
+        title: 'Rendre la donnée lisible',
+        text: 'Des données électorales brutes transformées en une vue claire, comparable et filtrable.',
+        layout: 'bleed',
+        shots: [{ src: '/img/listes-pop/dataviz.webp', alt: 'Page de visualisation des listes électorales', frame: 'laptop', aspect: '1.76 / 1' }],
+      },
+    ],
+  },
+  {
+    slug: 'greenscale',
+    client: 'Greenscale',
+    title: 'Site éco-conçu',
+    tagline: "Un site éco-conçu et accessible, pour une startup qui en a fait sa mission.",
+    year: '2022',
+    tier: 'side',
+    meta: [
+      { label: 'Rôle', value: 'UX/UI Designer' },
+      { label: 'Année', value: 'Avril — juillet 2022' },
+      { label: 'Contexte', value: 'Startup RSE' },
+    ],
+    problem:
+      "Refondre le site web de Greenscale pour qu'il applique lui-même les engagements de la startup : sobriété et accessibilité.",
+    banner: { src: '/img/greenscale/banner.webp', fit: 'contain', bg: '#2E5A37' },
+    cover: { src: '/img/greenscale/banner.webp', fit: 'contain', bg: '#2E5A37' },
+    hover: { src: '/img/greenscale/site.webp' },
+    colors: { tint: '#D3E5DC', ink: '#073F3B', soft: '#EAF2EE', deep: '#062B28', accent: '#346865' },
+    steps: [
+      {
+        title: 'Livrer et faire vivre',
+        text: "Prototypé sur Figma et Adobe XD, puis intégré et mis à jour en autonomie dans le CMS. Une interface conçue selon les normes d'accessibilité (WCAG) et d'éco-conception (RGESN).",
+        layout: 'split',
+        shots: [{ src: '/img/greenscale/site.webp', alt: 'Le site Greenscale à sa mise en ligne', frame: 'card' }],
+      },
+    ],
+  },
+];
+
+export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
+
+export const getNextProject = (slug: string) => {
+  const i = projects.findIndex((p) => p.slug === slug);
+  return projects[(i + 1) % projects.length];
+};
