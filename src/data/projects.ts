@@ -31,10 +31,10 @@ export interface Shot {
  * focus    : focus composant sur fond sombre
  * brand    : logo + palette (utilise `project.brand`)
  * duo      : section compacte, deux blocs côte à côte (image + phrase), utilise `blocks`
- * flow     : parcours utilisateur en étapes (stepper + écran qui change), utilise `blocks`
+ * cascade  : écrans d'un parcours décalés en diagonale sur scène sombre, légendes numérotées
  * results  : texte + visuel plein cadre (1re image de `shots`), chiffres facultatifs dans `stats`
  */
-export type StepLayout = 'bleed' | 'overflow' | 'split' | 'phones' | 'mosaic' | 'focus' | 'brand' | 'duo' | 'flow' | 'results';
+export type StepLayout = 'bleed' | 'overflow' | 'split' | 'phones' | 'mosaic' | 'focus' | 'brand' | 'duo' | 'cascade' | 'results';
 
 export interface Step {
   title: string;
@@ -43,7 +43,7 @@ export interface Step {
   shots: Shot[];
   /** Remplace le numéro (ex. « Focus composant ») ; l'étape n'est alors pas numérotée */
   kicker?: string;
-  /** Blocs des mises en page `duo` et `flow` */
+  /** Blocs de la mise en page `duo` */
   blocks?: { title: string; text: string; shot: Shot }[];
   /** Chiffres de la mise en page `results` (facultatifs) */
   stats?: { value: string; label: string }[];
@@ -127,24 +127,11 @@ export const projects: Project[] = [
       {
         title: 'Concevoir dans le design system',
         text: "L'utilisateur choisit son avatar, sa voix, puis écrit son script.",
-        layout: 'flow',
-        shots: [],
-        blocks: [
-          {
-            title: 'Avatar',
-            text: 'Choisir un avatar du catalogue, ou importer le sien.',
-            shot: { src: '/img/playplay/pick-avatar.webp', alt: 'Étape 1 : choix de l’avatar', frame: 'laptop', aspect: '2.13 / 1' },
-          },
-          {
-            title: 'Voix',
-            text: 'Choisir une langue et une voix, avec un aperçu audio.',
-            shot: { src: '/img/playplay/pick-voice.webp', alt: 'Étape 2 : choix de la voix', frame: 'laptop', aspect: '2.13 / 1' },
-          },
-          {
-            title: 'Script',
-            text: 'Écrire ce que dit l’avatar, régler la vitesse, puis générer.',
-            shot: { src: '/img/playplay/write-script.webp', alt: 'Étape 3 : écriture du script', frame: 'laptop', aspect: '2.13 / 1' },
-          },
+        layout: 'cascade',
+        shots: [
+          { src: '/img/playplay/pick-avatar.webp', alt: 'Étape 1 : choix de l’avatar', ratio: 2.13, caption: 'Choisir son avatar, ou importer le sien.' },
+          { src: '/img/playplay/pick-voice.webp', alt: 'Étape 2 : choix de la voix', ratio: 2.13, caption: 'Choisir une langue et une voix.' },
+          { src: '/img/playplay/write-script.webp', alt: 'Étape 3 : écriture du script', ratio: 2.13, caption: 'Écrire le script, régler la vitesse, générer.' },
         ],
       },
       {

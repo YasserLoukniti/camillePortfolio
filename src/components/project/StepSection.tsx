@@ -4,7 +4,7 @@ import { media, theme } from '../../styles/theme';
 import { Shot } from '../mockups/Shot';
 import { Reveal } from '../Reveal';
 import { BrandBlock } from './BrandBlock';
-import { FlowSteps } from './FlowSteps';
+import { Cascade } from './Cascade';
 import { ScaleIn } from './ScaleIn';
 
 interface StepProps {
@@ -460,17 +460,6 @@ function Duo({ step, project }: StepProps) {
   );
 }
 
-/* ---------- flow : parcours utilisateur en étapes, écrans synchronisés ---------- */
-
-function Flow({ step, label, project }: StepProps) {
-  return (
-    <Pad $bg={project.colors.soft}>
-      <Head label={label} step={step} />
-      <FlowSteps step={step} accent={project.colors.accent} />
-    </Pad>
-  );
-}
-
 /* ---------- results : chiffres clés ---------- */
 
 const Stats = styled.dl`
@@ -581,6 +570,17 @@ function Results({ step, label, project }: StepProps) {
   );
 }
 
+/* ---------- cascade : écrans d'un parcours décalés en diagonale, sur scène sombre ---------- */
+
+function CascadeStep({ step, label, project }: StepProps) {
+  return (
+    <Pad $bg={project.colors.deep} $fg="#fff">
+      <Head label={label} step={step} />
+      <Cascade shots={step.shots} />
+    </Pad>
+  );
+}
+
 function Brand({ step, label, project }: StepProps) {
   return (
     <Pad $bg={theme.color.paper}>
@@ -599,7 +599,7 @@ const LAYOUTS = {
   focus: Focus,
   brand: Brand,
   duo: Duo,
-  flow: Flow,
+  cascade: CascadeStep,
   results: Results,
 };
 
