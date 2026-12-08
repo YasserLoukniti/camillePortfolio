@@ -5,7 +5,7 @@ export const profile = {
   email: 'perlescamille34@gmail.com',
   linkedIn: 'https://www.linkedin.com/in/camille-perles/',
   // Lignes du hero, empilées comme une liste
-  heroLines: ['Camille Perlès', 'Product Design', 'IA & numérique public', '2022—2026'],
+  heroLines: ['Camille Perlès', 'Product Design', 'IA & numérique public', 'Depuis 2022'],
   statement:
     "Je conçois des produits où l'IA fait le travail et où l'utilisateur garde la main : avec les équipes métier et techniques, au plus près des usagers.",
   resume: [
