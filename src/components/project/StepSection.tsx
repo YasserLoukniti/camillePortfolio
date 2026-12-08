@@ -4,8 +4,8 @@ import { media, theme } from '../../styles/theme';
 import { Shot } from '../mockups/Shot';
 import { Reveal } from '../Reveal';
 import { BrandBlock } from './BrandBlock';
+import { Carousel } from './Carousel';
 import { ScaleIn } from './ScaleIn';
-import { Showcase } from './Showcase';
 
 interface StepProps {
   step: Step;
@@ -121,6 +121,11 @@ const Sticky = styled.div`
   position: sticky;
   top: 120px;
   align-self: start;
+
+  /* Une seule colonne : le titre défile avec la page, sinon les visuels passent dessous */
+  ${media.md} {
+    position: static;
+  }
 `;
 
 const OverflowStack = styled.div`
@@ -262,18 +267,21 @@ const Row = styled.div<{ $single: boolean }>`
   max-width: ${(p) => (p.$single ? '960px' : 'none')};
   margin: 0 auto;
 
+  /* Mobile / tablette : les visuels larges passent sur leur propre ligne,
+     les visuels en hauteur restent côte à côte (sinon ils deviennent immenses) */
   ${media.md} {
-    flex-direction: column;
+    flex-wrap: wrap;
+    row-gap: clamp(24px, 5vw, 40px);
   }
 `;
 
 const Cell = styled.div<{ $ratio: number }>`
-  flex: ${(p) => p.$ratio} 1 0;
+  /* × 100 : une somme de flex-grow < 1 ne répartirait qu'une partie de la largeur */
+  flex: ${(p) => p.$ratio * 100} 1 0;
   min-width: 0;
 
   ${media.md} {
-    width: 100%;
-    flex: none;
+    ${(p) => p.$ratio >= 1 && 'flex: 0 0 100%;'}
   }
 `;
 
@@ -463,7 +471,6 @@ const DuoBlock = styled.article`
 const DuoMedia = styled.div<{ $ratio?: number }>`
   overflow: hidden;
   aspect-ratio: ${(p) => p.$ratio ?? '16 / 11'};
-  border-radius: clamp(8px, 0.9vw, 14px);
   background: rgba(255, 255, 255, 0.06);
 
   img {
@@ -651,13 +658,18 @@ function Results({ step, label, project }: StepProps) {
   );
 }
 
-/* ---------- showcase : un écran mis en avant, les autres en retrait, sur scène sombre ---------- */
+/* ---------- showcase : carrousel horizontal sur fond sombre ---------- */
 
 function ShowcaseStep({ step, label, project }: StepProps) {
   return (
     <Pad $bg={project.colors.deep} $fg="#fff">
       <Head label={label} step={step} />
-      <Showcase shots={step.shots} glow={project.colors.accent} />
+      {/* Carrousel horizontal façon Apple : défilement au doigt, au trackpad ou aux flèches */}
+      <Visuals>
+        <Reveal>
+          <Carousel items={step.shots.map((shot) => ({ text: shot.caption ?? '', shot }))} label={step.title} />
+        </Reveal>
+      </Visuals>
     </Pad>
   );
 }

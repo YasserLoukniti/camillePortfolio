@@ -24,7 +24,11 @@ const Swatches = styled.div`
   }
 `;
 
-const Swatch = styled.div<{ $hex: string; $dark?: boolean }>`
+const Swatch = styled.div<{ $hex: string; $dark?: boolean; $mobileOrder: number }>`
+  ${media.sm} {
+    order: ${(p) => p.$mobileOrder};
+  }
+
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -79,10 +83,10 @@ export function BrandBlock({ brand }: { brand: Brand }) {
     <Reveal>
       <Grid>
         <Swatches>
-          {brand.swatches.map((s) => {
+          {brand.swatches.map((s, i) => {
             const [r, g, b] = rgb(s.hex);
             return (
-              <Swatch key={s.hex} $hex={s.hex} $dark={s.dark}>
+              <Swatch key={s.hex} $hex={s.hex} $dark={s.dark} $mobileOrder={s.mobileOrder ?? i}>
                 <span>{s.name}</span>
                 <span className="code">
                   {s.hex}

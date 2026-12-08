@@ -21,6 +21,8 @@ export interface Shot {
   ratio?: number;
   /** Largeur maximale du visuel principal (ex. '960px') */
   maxWidth?: string;
+  /** Carrousel : coins du haut arrondis (capture d'une modale) */
+  roundedTop?: boolean;
 }
 
 /*
@@ -32,7 +34,7 @@ export interface Shot {
  * focus    : focus composant sur fond sombre
  * brand    : logo + palette (utilise `project.brand`)
  * duo      : section compacte, deux blocs côte à côte (image + phrase), utilise `blocks`
- * showcase : un écran mis en avant au centre, les autres en retrait sur les côtés (clic = au centre)
+ * showcase : carrousel horizontal sur fond sombre (façon Apple), défilement au doigt ou aux flèches
  * results  : texte + visuel plein cadre (1re image de `shots`), chiffres facultatifs dans `stats`
  */
 export type StepLayout = 'bleed' | 'overflow' | 'split' | 'phones' | 'mosaic' | 'focus' | 'brand' | 'duo' | 'showcase' | 'results';
@@ -63,6 +65,8 @@ export interface Swatch {
   name: string;
   hex: string;
   dark?: boolean;
+  /** Position dans la grille mobile (2 colonnes), si elle diffère de l'ordre de la liste */
+  mobileOrder?: number;
 }
 
 export interface Project {
@@ -147,7 +151,7 @@ export const projects: Project[] = [
         text: "L'utilisateur choisit son avatar, sa voix, puis écrit son script.",
         layout: 'showcase',
         shots: [
-          { src: '/img/playplay/pick-avatar.webp', alt: 'Étape 1 : choix de l’avatar', ratio: 2.13, caption: 'Choisir son avatar, ou importer le sien.' },
+          { src: '/img/playplay/pick-avatar.webp', alt: 'Étape 1 : choix de l’avatar', ratio: 2.13, caption: 'Choisir son avatar, ou importer le sien.', roundedTop: true },
           { src: '/img/playplay/pick-voice.webp', alt: 'Étape 2 : choix de la voix', ratio: 2.13, caption: 'Choisir une langue et une voix.' },
           { src: '/img/playplay/write-script.webp', alt: 'Étape 3 : écriture du script', ratio: 2.13, caption: 'Écrire le script, régler la vitesse, générer.' },
         ],
@@ -219,8 +223,9 @@ export const projects: Project[] = [
         { name: 'Rose', hex: '#FFC3D4' },
         { name: 'Gris clair', hex: '#F4F4F4' },
         { name: 'Encre', hex: '#222222', dark: true },
-        { name: 'Blanc', hex: '#FDFDFD' },
-        { name: 'Indigo', hex: '#696FF9', dark: true },
+        // Sur mobile, Blanc et Indigo échangent leur place
+        { name: 'Blanc', hex: '#FDFDFD', mobileOrder: 4 },
+        { name: 'Indigo', hex: '#696FF9', dark: true, mobileOrder: 3 },
         { name: 'Lavande', hex: '#C7CAFF' },
       ],
     },
@@ -272,7 +277,7 @@ export const projects: Project[] = [
         text: "Recruteurs et candidats posent leurs questions à l'assistant. Il répond et les informe sur leurs rendez-vous et leur matching.",
         layout: 'mosaic',
         shots: [
-          { src: '/img/weneeds/assistant.webp', ratio: 1.76, alt: 'Assistant Weneeds sur desktop', frame: 'card' },
+          { src: '/img/weneeds/assistant.webp', ratio: 1.76, alt: 'Assistant Weneeds sur desktop' },
         ],
       },
     ],
