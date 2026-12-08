@@ -48,6 +48,8 @@ export interface Step {
   blocks?: { title: string; text: string; shot: Shot }[];
   /** Petite mention sous les visuels (mise en page `mosaic`), ex. « Chiffres indicatifs » */
   note?: string;
+  /** Mise en page `focus` : la rangée de détails s'affiche avant le grand visuel */
+  detailsFirst?: boolean;
   /** Largeur maximale des visuels (mise en page `mosaic`), ex. 'min(1040px, 80%)' */
   maxWidth?: string;
   /** Chiffres de la mise en page `results` (facultatifs) */
@@ -240,6 +242,7 @@ export const projects: Project[] = [
         title: 'Widgets modulaires',
         text: "Des widgets pour qu'un profil raconte plus qu'un CV.",
         layout: 'focus',
+        detailsFirst: true,
         shots: [
           { src: '/img/weneeds/formulaire.webp', alt: 'Formulaire du widget Citations de motivation, étape par étape', caption: 'Widget Citations · création en 5 écrans' },
           { src: '/img/weneeds/widgets-catalogue.webp', alt: 'Catalogue de widgets sur mobile', frame: 'phone', caption: 'Catalogue de widgets' },
@@ -320,7 +323,7 @@ export const projects: Project[] = [
       { label: 'Contexte', value: 'Service public · aujourd’hui France Travail' },
     ],
     problem:
-      'Pour chaque demandeur, les conseillers piochaient parmi des dizaines de services numériques pour construire un accompagnement.',
+      "Pour construire l'accompagnement de chaque demandeur, les conseillers devaient piocher un à un parmi des dizaines de services numériques.",
     banner: { src: '/img/france-travail/banner.webp', position: '50% 50%' },
     cover: { src: '/img/france-travail/banner.webp', position: '50% 50%' },
     hover: { src: '/img/france-travail/resultats.webp' },

@@ -353,26 +353,49 @@ const Details = styled.div`
     height: 100%;
     width: auto;
   }
+
+  /* Rangée affichée en premier (detailsFirst) : pas d'espace au-dessus */
+  &:first-child {
+    margin-top: 0;
+  }
+`;
+
+// Grand visuel placé sous la rangée de détails (detailsFirst)
+const MainAfter = styled.div`
+  margin-top: clamp(32px, 4vw, 64px);
 `;
 
 function Focus({ step, label, project }: StepProps) {
   const [main, ...rest] = step.shots;
+  const mainShot = (
+    <ScaleIn from={0.94}>
+      <Shot shot={main} />
+    </ScaleIn>
+  );
+  const details = rest.length > 0 && (
+    <Details>
+      {rest.map((s) => (
+        <Reveal key={s.src}>
+          <Shot shot={s} />
+        </Reveal>
+      ))}
+    </Details>
+  );
   return (
     <Pad $bg={project.colors.deep} $fg="#fff">
       <Head label={label} step={step} />
       <Visuals>
         <FocusMain>
-          <ScaleIn from={0.94}>
-            <Shot shot={main} />
-          </ScaleIn>
-          {rest.length > 0 && (
-            <Details>
-              {rest.map((s) => (
-                <Reveal key={s.src}>
-                  <Shot shot={s} />
-                </Reveal>
-              ))}
-            </Details>
+          {step.detailsFirst ? (
+            <>
+              {details}
+              <MainAfter>{mainShot}</MainAfter>
+            </>
+          ) : (
+            <>
+              {mainShot}
+              {details}
+            </>
           )}
         </FocusMain>
       </Visuals>

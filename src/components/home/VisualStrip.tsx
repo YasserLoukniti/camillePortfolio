@@ -19,18 +19,9 @@ const Section = styled.section`
   padding-bottom: clamp(64px, 9vw, 140px);
   overflow: hidden;
 
-  /* Mobile / tablette : simple carrousel qu'on fait glisser au doigt */
+  /* Mobile / tablette : bande masquée, elle répète les visuels de la grille de projets juste en dessous */
   ${media.md} {
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-snap-type: x mandatory;
-    scroll-padding-left: ${theme.gutter};
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
+    display: none;
   }
 `;
 
@@ -39,12 +30,6 @@ const Track = styled(motion.div)`
   gap: clamp(10px, 1.2vw, 20px);
   width: max-content;
   padding-left: ${theme.gutter};
-
-  ${media.md} {
-    /* Pas d'animation au scroll : la bande reste fixe, c'est le doigt qui la fait défiler */
-    transform: none !important;
-    padding-right: ${theme.gutter};
-  }
 `;
 
 const Item = styled(Link)`
@@ -64,16 +49,6 @@ const Item = styled(Link)`
   &:hover img {
     transform: scale(1.03);
   }
-
-  /* Hauteur réduite : chaque visuel, même le plus large (studio, ~2:1), tient en entier dans l'écran */
-  ${media.md} {
-    height: 44vw;
-    scroll-snap-align: start;
-
-    &:hover img {
-      transform: none;
-    }
-  }
 `;
 
 export function VisualStrip() {
@@ -85,9 +60,10 @@ export function VisualStrip() {
   return (
     <Section ref={ref} aria-label="Aperçu des projets">
       <Track style={reduce ? undefined : { x }}>
-        {ITEMS.map((item, i) => (
+        {ITEMS.map((item) => (
           <Item key={item.src} to={`/projets/${item.slug}`}>
-            <img src={item.src} alt={item.alt} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+            {/* lazy : une image masquée (mobile) n'est pas téléchargée */}
+            <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
           </Item>
         ))}
       </Track>
