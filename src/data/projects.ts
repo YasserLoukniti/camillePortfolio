@@ -80,7 +80,8 @@ export interface Project {
   tier: 'main' | 'side';
   meta: { label: string; value: string }[];
   problem: string;
-  banner: { src: string; position?: string; fit?: 'cover' | 'contain'; bg?: string };
+  /** mobilePosition : cadrage sur mobile, où la bannière est recadrée en hauteur */
+  banner: { src: string; position?: string; mobilePosition?: string; fit?: 'cover' | 'contain'; bg?: string };
   /** Vignette de la page d'accueil (par défaut : la bannière) */
   cover?: { src: string; position?: string; fit?: 'cover' | 'contain'; bg?: string };
   /** Interface affichée au survol de la vignette, sur la teinte du projet */
@@ -114,7 +115,8 @@ export const projects: Project[] = [
     ],
     problem:
       "PlayPlay proposait déjà de créer des vidéos avec un avatar IA, mais les équipes marketing l'utilisaient très peu.",
-    banner: { src: '/img/playplay/banner.webp', position: '50% 50%' },
+    // Mobile : cadrée sur le logo (le mockup est trop large pour tenir en entier)
+    banner: { src: '/img/playplay/banner.webp', position: '50% 50%', mobilePosition: '3% 50%' },
     // Vignette 4/3 de l'accueil : bannière entière, prolongée par les couleurs de ses bords haut et bas
     cover: {
       src: '/img/playplay/banner.webp',

@@ -7,7 +7,7 @@ import { Shot } from '../mockups/Shot';
 import { Reveal } from '../Reveal';
 import { ScaleIn } from './ScaleIn';
 
-const Banner = styled.div<{ $bg?: string; $contain: boolean }>`
+const Banner = styled.div<{ $bg?: string; $contain: boolean; $position: string; $mobilePosition?: string }>`
   position: relative;
   overflow: hidden;
   height: ${(p) => (p.$contain ? 'auto' : 'clamp(420px, 56vw, 94svh)')};
@@ -17,6 +17,14 @@ const Banner = styled.div<{ $bg?: string; $contain: boolean }>`
   img {
     width: 100%;
     height: 100%;
+    object-fit: ${(p) => (p.$contain ? 'contain' : 'cover')};
+    object-position: ${(p) => p.$position};
+  }
+
+  ${media.sm} {
+    img {
+      object-position: ${(p) => p.$mobilePosition ?? p.$position};
+    }
   }
 `;
 
@@ -134,15 +142,17 @@ export function ProjectIntro({ project }: { project: Project }) {
 
   return (
     <>
-      <Banner ref={ref} $bg={banner.bg} $contain={contain}>
+      <Banner
+        ref={ref}
+        $bg={banner.bg}
+        $contain={contain}
+        $position={banner.position ?? 'center'}
+        $mobilePosition={banner.mobilePosition}
+      >
         <motion.img
           src={banner.src}
           alt={`${project.client} — bannière`}
-          style={{
-            y: reduce || contain ? 0 : y,
-            objectFit: contain ? 'contain' : 'cover',
-            objectPosition: banner.position ?? 'center',
-          }}
+          style={{ y: reduce || contain ? 0 : y }}
           fetchPriority="high"
         />
       </Banner>
