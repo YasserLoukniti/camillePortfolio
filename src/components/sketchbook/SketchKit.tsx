@@ -1,10 +1,10 @@
 import { useInView, useReducedMotion } from 'framer-motion';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { media, theme } from '../../styles/theme';
 import { Head, Pad, type StepProps, Visuals } from '../project/StepParts';
 import { Reveal } from '../Reveal';
-import { Doodle } from './primitives';
+import { ByPointer, Doodle } from './primitives';
 import { DOODLES, DOTS, FAB, handFill, HOURGLASS, MOODS, roughBorder, rulePath, SCISSORS, SHARE, SK, STEP_ICONS, strokeIcon, TIP_ARROW, TOOLS } from './sketch';
 
 /*
@@ -207,16 +207,19 @@ const Row = styled.div`
   gap: 12px;
 `;
 
-const Pill = styled.span`
+const Pill = styled.button`
   ${roughBorder('2px')};
   display: inline-flex;
+  border: 0;
+  background: none;
+  color: inherit;
   align-items: center;
   gap: 8px;
   min-height: 44px;
   padding: 8px 16px;
   border-radius: ${SK.br};
   font: 15px/1.4 ${SK.mono};
-  cursor: default;
+  cursor: pointer;
 
   .g {
     display: inline-block;
@@ -225,8 +228,15 @@ const Pill = styled.span`
     line-height: 1;
   }
 
-  &:hover .g {
+  /* Avec une souris : il danse au survol. Au toucher : il danse quand on l'a choisi. */
+  &[aria-pressed='true'] .g {
     animation: ${dance} 0.9s ease-in-out infinite;
+  }
+
+  @media (hover: hover) {
+    &:hover .g {
+      animation: ${dance} 0.9s ease-in-out infinite;
+    }
   }
 `;
 
@@ -245,7 +255,7 @@ const Icons = styled.div`
   gap: 6px;
 
   ${media.sm} {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
   }
 `;
 
@@ -375,8 +385,13 @@ const Tip = styled.span`
   white-space: nowrap;
 
   b {
+    display: inline-block;
     font: 400 22px/1 ${SK.hand};
-    animation: ${tipFloat} 2.8s ease-in-out infinite;
+  }
+
+  /* Il flotte pendant les battements du bouton, puis s'arrête avec lui */
+  [data-on='true'] > & b {
+    animation: ${tipFloat} 1.5s ease-in-out 0.3s 3;
   }
 
   svg {
@@ -407,6 +422,7 @@ export function SketchKit({ step, label, project }: StepProps) {
   const fabRef = useRef<HTMLButtonElement>(null);
   const fabSeen = useInView(fabRef, { once: true, amount: 0.8 });
   const reduce = useReducedMotion();
+  const [mood, setMood] = useState<string | null>(null);
 
   return (
     <Pad $bg={project.colors.soft}>
@@ -486,7 +502,12 @@ export function SketchKit({ step, label, project }: StepProps) {
               </Row>
               <Row>
                 {MOODS.slice(0, 6).map((m) => (
-                  <Pill key={m.name}>
+                  <Pill
+                    key={m.name}
+                    type="button"
+                    aria-pressed={mood === m.name}
+                    onClick={() => setMood((cur) => (cur === m.name ? null : m.name))}
+                  >
                     <span className="g" aria-hidden="true">
                       {m.glyph}
                     </span>
@@ -494,7 +515,12 @@ export function SketchKit({ step, label, project }: StepProps) {
                   </Pill>
                 ))}
               </Row>
-              <Hint>Survolez une ambiance : son petit dessin se met à danser.</Hint>
+              <Hint>
+                <ByPointer
+                  mouse="Survolez une ambiance : son petit dessin se met à danser."
+                  touch="Touchez une ambiance : son petit dessin se met à danser."
+                />
+              </Hint>
             </Card>
 
             {/* Icônes */}
@@ -516,7 +542,7 @@ export function SketchKit({ step, label, project }: StepProps) {
               <CardHead>
                 <span>Le bouton +</span>
               </CardHead>
-              <FabStage>
+              <FabStage data-on={fabSeen && !reduce}>
                 <Tip aria-hidden="true">
                   <b>try it!</b>
                   <Doodle viewBox="0 0 44 26" paths={TIP_ARROW} />

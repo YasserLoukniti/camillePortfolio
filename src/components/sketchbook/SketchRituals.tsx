@@ -5,7 +5,7 @@ import { media, theme } from '../../styles/theme';
 import { Head, Pad, type StepProps, Visuals } from '../project/StepParts';
 import { Reveal } from '../Reveal';
 import { PAGES, pageImg } from './pages';
-import { Doodle } from './primitives';
+import { ByPointer, Doodle } from './primitives';
 import { inkFor, K7, SCISSORS, scribblePath, SK, strokeIcon } from './sketch';
 
 /*
@@ -237,18 +237,17 @@ function Cassette() {
 
 /* ---------- 2. la page arrachée ---------- */
 
+// La page du dessous donne la hauteur ; les deux moitiés qui tombent se posent dessus
 const Sheet = styled.div`
   position: relative;
-  width: min(100%, 300px);
-  aspect-ratio: 4 / 5;
+  width: min(100%, 280px);
 `;
 
 const MiniPage = styled.div<{ $bg: string; $ink: string }>`
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-rows: auto 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
+  height: 100%;
   padding: 16px;
   border-radius: 6px;
   background: ${(p) => p.$bg};
@@ -260,9 +259,9 @@ const MiniPage = styled.div<{ $bg: string; $ink: string }>`
   }
 
   img {
+    display: block;
     width: 100%;
-    height: 100%;
-    min-height: 0;
+    aspect-ratio: 1;
     object-fit: cover;
     border-radius: ${SK.br};
   }
@@ -363,9 +362,16 @@ const Refs = styled.div`
   width: min(100%, 300px);
 `;
 
-const Ref = styled.figure<{ $tilt: number; $drawn: boolean }>`
+const Ref = styled.button<{ $tilt: number; $drawn: boolean }>`
   position: relative;
+  display: block;
   margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 
   img {
     width: 100%;
@@ -399,15 +405,21 @@ const Ref = styled.figure<{ $tilt: number; $drawn: boolean }>`
     transition: stroke-dashoffset 0.6s cubic-bezier(0.5, 0, 0.3, 1);
   }
 
-  &:hover path {
-    stroke-dashoffset: 0;
+  ${(p) => p.$drawn && `img { transform: rotate(${p.$tilt}deg); }`}
+
+  /* Le survol ne compte qu'avec une souris : sur téléphone, il resterait « collé » après le toucher */
+  @media (hover: hover) {
+    &:hover path {
+      stroke-dashoffset: 0;
+    }
+
+    &:hover img {
+      transform: rotate(${(p) => p.$tilt}deg);
+    }
   }
 
-  &:hover img {
-    transform: rotate(${(p) => p.$tilt}deg);
-  }
-
-  figcaption {
+  .name {
+    display: block;
     margin-top: 8px;
     font-family: ${SK.mono};
     font-size: 12px;
@@ -423,16 +435,9 @@ const REFS = [
 ];
 
 function Scribbles() {
-  // Sur écran tactile (pas de survol), les cercles se tracent une fois arrivés à l'écran
-  const [drawn, setDrawn] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || window.matchMedia('(hover: hover)').matches) return;
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setDrawn(true), { threshold: 0.6 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+  // Un clic (ou un toucher) entoure une inspiration ; un second clic efface le cercle
+  const [drawn, setDrawn] = useState<string[]>([]);
+  const toggle = (k: string) => setDrawn((d) => (d.includes(k) ? d.filter((x) => x !== k) : [...d, k]));
 
   return (
     <Card>
@@ -440,19 +445,24 @@ function Scribbles() {
         <span>Le cercle griffonné</span>
       </div>
       <div className="stage">
-        <Refs ref={ref}>
-          {REFS.map((r) => (
-            <Ref key={r.key} $tilt={r.tilt} $drawn={drawn}>
-              <svg viewBox="0 0 100 100" aria-hidden="true">
-                <path pathLength={1} d={scribblePath(`${r.key}:0`)} />
-              </svg>
-              <img src={pageImg(r.key)} alt={r.name} loading="lazy" decoding="async" />
-              <figcaption>{r.name}</figcaption>
-            </Ref>
-          ))}
+        <Refs>
+          {REFS.map((r) => {
+            const on = drawn.includes(r.key);
+            return (
+              <Ref key={r.key} type="button" $tilt={r.tilt} $drawn={on} aria-pressed={on} onClick={() => toggle(r.key)}>
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <path pathLength={1} d={scribblePath(`${r.key}:0`)} />
+                </svg>
+                <img src={pageImg(r.key)} alt={r.name} loading="lazy" decoding="async" />
+                <span className="name">{r.name}</span>
+              </Ref>
+            );
+          })}
         </Refs>
       </div>
-      <p className="cap">Survolez une inspiration pour l’entourer.</p>
+      <p className="cap">
+        <ByPointer mouse="Survolez une inspiration pour l’entourer." touch="Touchez une inspiration pour l’entourer." />
+      </p>
     </Card>
   );
 }

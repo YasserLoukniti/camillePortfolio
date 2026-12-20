@@ -5,7 +5,7 @@ import { media, theme } from '../../styles/theme';
 import { Head, Pad, type StepProps, Visuals } from '../project/StepParts';
 import { Reveal } from '../Reveal';
 import { pageImg } from './pages';
-import { Doodle } from './primitives';
+import { ByPointer, Doodle } from './primitives';
 import { glyphOf, K7, roughBorder, SK, STEP_ICONS, STEP_QUESTIONS, strokeIcon, tabLine, TOOLS } from './sketch';
 
 /*
@@ -454,7 +454,8 @@ export function SketchEditor({ step, label, project }: StepProps) {
             </Nav>
           </Window>
           <Counter>
-            étape {cur + 1} / {STEP_QUESTIONS.length} · cliquez sur un onglet ou sur « next »
+            étape {cur + 1} / {STEP_QUESTIONS.length} ·{' '}
+            <ByPointer mouse="cliquez sur un onglet ou sur « next »" touch="touchez un onglet ou « next »" />
           </Counter>
         </Reveal>
       </Visuals>

@@ -1,5 +1,5 @@
 /* Composants de base de Camille's sketchbook : polices, filtre « trait tremblé », doodle SVG */
-import { createGlobalStyle } from 'styled-components';
+import styled, { createGlobalStyle } from 'styled-components';
 
 export const SketchFonts = createGlobalStyle`
   @font-face {
@@ -38,5 +38,31 @@ export function Doodle({ viewBox, paths, className, title }: { viewBox: string; 
       aria-hidden={title ? undefined : true}
       dangerouslySetInnerHTML={{ __html: paths }}
     />
+  );
+}
+
+/* Une consigne écrite pour la souris (« Survolez… ») ou pour le doigt (« Touchez… ») */
+const Pointer = styled.span`
+  .touch {
+    display: none;
+  }
+
+  @media (hover: none) {
+    .mouse {
+      display: none;
+    }
+
+    .touch {
+      display: inline;
+    }
+  }
+`;
+
+export function ByPointer({ mouse, touch }: { mouse: string; touch: string }) {
+  return (
+    <Pointer>
+      <span className="mouse">{mouse}</span>
+      <span className="touch">{touch}</span>
+    </Pointer>
   );
 }

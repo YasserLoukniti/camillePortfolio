@@ -43,8 +43,11 @@ const Page = styled.div`
     background-color ${T},
     color ${T};
 
+  /* Sur téléphone : le dessin en petit à côté de sa fiche, pour que le contraste se voie vite */
   ${media.sm} {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
   }
 `;
 
@@ -99,6 +102,23 @@ const Fiche = styled.div`
     font-size: 12px;
     opacity: 0.85;
   }
+
+  ${media.sm} {
+    gap: 12px;
+
+    h3 {
+      font-size: 1.6rem;
+    }
+
+    .meta {
+      margin-top: 6px;
+      font-size: 11px;
+    }
+
+    .mood {
+      display: none;
+    }
+  }
 `;
 
 const Swatches = styled.div`
@@ -112,6 +132,16 @@ const Swatches = styled.div`
     border-radius: 8px 10px 7px 9px;
     box-shadow: inset 0 0 0 2px var(--f-edge);
     transition: background-color ${T};
+  }
+
+  ${media.sm} {
+    gap: 5px;
+
+    i {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px 7px 5px 6px;
+    }
   }
 `;
 
@@ -271,12 +301,15 @@ const Rail = styled.div`
   gap: 8px;
   margin-top: auto;
 
+  /* Sur téléphone : les huit dessins tiennent sur une ligne, sans défilement */
   ${media.sm} {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin: auto calc(-1 * clamp(20px, 2.4vw, 36px)) 0;
-    padding: 4px clamp(20px, 2.4vw, 36px) 6px;
-    scrollbar-width: none;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+
+    > button {
+      width: 100%;
+    }
   }
 `;
 
@@ -371,7 +404,7 @@ export function SketchColor({ step, label }: StepProps) {
                     ))}
                   </Swatches>
                 </div>
-                <div className="sec">
+                <div className="sec mood">
                   <span className="h">mood</span>
                   <Pills>
                     {page.moods.map((m) => (
