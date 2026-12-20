@@ -5,7 +5,7 @@ import { media, theme } from '../../styles/theme';
 import { Head, Pad, type StepProps, Visuals } from '../project/StepParts';
 import { Reveal } from '../Reveal';
 import { PAGES, pageImg } from './pages';
-import { contrast, edgeFor, glyphOf, inkFor, SK } from './sketch';
+import { contrast, edgeFor, glyphOf, handFill, inkFor, SK } from './sketch';
 
 /*
  * « Une page, une couleur » : on choisit un dessin, la page prend sa couleur.
@@ -82,6 +82,7 @@ const Fiche = styled.div`
     font-size: clamp(1.9rem, 3vw, 2.8rem);
     font-weight: 700;
     line-height: 1;
+    ${handFill};
   }
 
   .meta {

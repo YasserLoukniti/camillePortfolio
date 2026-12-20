@@ -184,13 +184,8 @@ export function ProjectIntro({ project }: { project: Project }) {
         <Kicker>
           <span>
             {project.client} · {project.year}
-            {project.builtWith === 'Claude Code' && (
-              <>
-                {' · '}
-                <ClaudeBadge />
-              </>
-            )}
           </span>
+          {project.builtWith === 'Claude Code' && <ClaudeBadge />}
         </Kicker>
         <Title>{project.title}</Title>
         <Tagline>{project.tagline}</Tagline>

@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { media } from '../../styles/theme';
 import { Doodle, RoughDefs, SketchFonts } from './primitives';
-import { DOODLES, SK, strokeIcon } from './sketch';
+import { DOODLES, handFill, SK, strokeIcon } from './sketch';
 
 /*
  * Bannière de l'étude de cas : la page de garde du carnet. Le titre manuscrit au centre,
@@ -64,7 +64,7 @@ const Wrap = styled.header`
   }
 
   ${media.sm} {
-    height: 128vw;
+    height: 150vw;
   }
 `;
 
@@ -90,6 +90,7 @@ const Title = styled.h1`
     display: flex;
     align-items: center;
     gap: 0.16em;
+    ${handFill};
   }
 
   .smile {
@@ -112,6 +113,17 @@ const Title = styled.h1`
 
   ${media.sm} {
     font-size: 13vw;
+
+    .sub {
+      max-width: 64vw;
+      font-size: 11.5px;
+      line-height: 1.5;
+      white-space: normal;
+    }
+
+    .nb {
+      white-space: nowrap;
+    }
   }
 `;
 
@@ -142,22 +154,22 @@ const Drawing = styled(motion.div)<{ $x: string; $y: string; $w: string; $i: num
 
   ${media.sm} {
     display: ${(p) => (p.$hideSm ? 'none' : 'block')};
-    width: calc(${(p) => p.$w} * 1.9);
   }
 `;
 
-/* Sur téléphone, les quatre dessins gardés vont dans les coins */
-const SM_POS: Record<string, { x: string; y: string }> = {
-  makima: { x: '-6%', y: '6%' },
-  fuuka: { x: '8%', y: '70%' },
-  hulkenberg: { x: '72%', y: '4%' },
-  midna: { x: '62%', y: '72%' },
+/* Sur téléphone : quatre dessins entiers, deux au-dessus du titre, deux en dessous,
+   sous la barre de navigation et sans déborder de l'écran */
+const SM_POS: Record<string, { x: string; y: string; w: string }> = {
+  makima: { x: '7%', y: '11%', w: '34vw' },
+  hulkenberg: { x: '57%', y: '13.5%', w: '30vw' },
+  fuuka: { x: '11%', y: '67%', w: '30vw' },
+  midna: { x: '53%', y: '64%', w: '35vw' },
 };
 
 const SmFix = styled.div`
   ${media.sm} {
     ${Object.entries(SM_POS)
-      .map(([k, v]) => `[data-k='${k}'] { left: ${v.x} !important; top: ${v.y} !important; }`)
+      .map(([k, v]) => `[data-k='${k}'] { left: ${v.x} !important; top: ${v.y} !important; width: ${v.w} !important; }`)
       .join('\n')}
   }
 `;
@@ -233,7 +245,9 @@ export function SketchbookBanner() {
           camille’s <span className="smile" aria-hidden="true" />
         </span>
         <span className="line">sketchbook</span>
-        <span className="sub">mon suivi artistique, dessin après dessin · 2026</span>
+        <span className="sub">
+          mon suivi artistique, <span className="nb">dessin après dessin · 2026</span>
+        </span>
       </Title>
     </Wrap>
   );

@@ -44,6 +44,13 @@ export const strokeIcon = css`
   filter: url(#sk-rough);
 `;
 
+/* La police Grug a de petits trous triangulaires au bout de certains traits (k, h, l, b).
+   Invisibles en petit, ils se voient en grand. Un contour arrondi de la couleur du texte,
+   fait d'ombres nettes et proportionnel à la taille, les comble sans coller les lettres. */
+export const handFill = css`
+  text-shadow: 0.022em 0.0em 0 currentColor, 0.0191em 0.011em 0 currentColor, 0.011em 0.0191em 0 currentColor, 0.0em 0.022em 0 currentColor, -0.011em 0.0191em 0 currentColor, -0.0191em 0.011em 0 currentColor, -0.022em 0.0em 0 currentColor, -0.0191em -0.011em 0 currentColor, -0.011em -0.0191em 0 currentColor, -0.0em -0.022em 0 currentColor, 0.011em -0.0191em 0 currentColor, 0.0191em -0.011em 0 currentColor;
+`;
+
 /* ---------- tracés de l'app ---------- */
 
 export const DOODLES: Record<string, { viewBox: string; paths: string; name: string }> = {

@@ -3,7 +3,7 @@ import { media, theme } from '../../styles/theme';
 import { Head, Pad, type StepProps, Visuals } from '../project/StepParts';
 import { Reveal } from '../Reveal';
 import { Doodle } from './primitives';
-import { DOODLES, DOTS, FAB, HOURGLASS, MOODS, roughBorder, rulePath, SCISSORS, SHARE, SK, STEP_ICONS, strokeIcon, TIP_ARROW, TOOLS } from './sketch';
+import { DOODLES, DOTS, FAB, handFill, HOURGLASS, MOODS, roughBorder, rulePath, SCISSORS, SHARE, SK, STEP_ICONS, strokeIcon, TIP_ARROW, TOOLS } from './sketch';
 
 /*
  * « Une interface dessinée à la main » : la planche de composants de l'app, vivants.
@@ -155,6 +155,7 @@ const TypeRow = styled.div`
   }
 
   .aa {
+    ${handFill};
     font-size: clamp(64px, 7vw, 104px);
     line-height: 0.85;
   }
