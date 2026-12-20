@@ -36,8 +36,27 @@ export interface Shot {
  * duo      : section compacte, deux blocs côte à côte (image + phrase), utilise `blocks`
  * showcase : carrousel horizontal sur fond sombre (façon Apple), défilement au doigt ou aux flèches
  * results  : texte + visuel plein cadre (1re image de `shots`), chiffres facultatifs dans `stats`
+ * list     : enseignements numérotés en grille (utilise `items`)
+ * cta      : grand lien de fin de page (utilise `link`)
+ * custom   : section sur mesure, propre à un projet (utilise `component`)
  */
-export type StepLayout = 'bleed' | 'overflow' | 'split' | 'phones' | 'mosaic' | 'focus' | 'brand' | 'duo' | 'showcase' | 'results';
+export type StepLayout =
+  | 'bleed'
+  | 'overflow'
+  | 'split'
+  | 'phones'
+  | 'mosaic'
+  | 'focus'
+  | 'brand'
+  | 'duo'
+  | 'showcase'
+  | 'results'
+  | 'list'
+  | 'cta'
+  | 'custom';
+
+/** Sections sur mesure de Camille's sketchbook (composants vivants repris de l'app) */
+export type CustomSection = 'sketch-kit' | 'sketch-color' | 'sketch-rituals' | 'sketch-editor';
 
 export interface Step {
   title: string;
@@ -59,6 +78,12 @@ export interface Step {
   maxWidth?: string;
   /** Chiffres de la mise en page `results` (facultatifs) */
   stats?: { value: string; label: string }[];
+  /** Mise en page `list` : un titre court + une ou deux phrases par élément */
+  items?: { title: string; text: string; icon?: string }[];
+  /** Mise en page `cta` : le lien, son texte et une petite mention dessous */
+  link?: { href: string; label: string; note?: string; credit?: string };
+  /** Mise en page `custom` : la section à afficher */
+  component?: CustomSection;
 }
 
 export interface Swatch {
@@ -80,8 +105,17 @@ export interface Project {
   tier: 'main' | 'side';
   meta: { label: string; value: string }[];
   problem: string;
-  /** mobilePosition : cadrage sur mobile, où la bannière est recadrée en hauteur */
-  banner: { src: string; position?: string; mobilePosition?: string; fit?: 'cover' | 'contain'; bg?: string };
+  /** Titre de la section du problème (par défaut : « Le problème ») */
+  problemLabel?: string;
+  /** Suite du problème, en plus petit sous la grande phrase */
+  problemMore?: string;
+  /** Outil mis en avant sur la vignette et dans l'en-tête (ex. « Claude Code ») */
+  /** Nom affiché sur la vignette de l'accueil, à la place de « client : titre » */
+  homeTitle?: string;
+  builtWith?: 'Claude Code';
+  /** mobilePosition : cadrage sur mobile, où la bannière est recadrée en hauteur.
+   *  custom : bannière composée en code (src sert alors d'aperçu, ex. « Projet suivant ») */
+  banner: { src: string; position?: string; mobilePosition?: string; fit?: 'cover' | 'contain'; bg?: string; custom?: 'sketchbook' };
   /** Vignette de la page d'accueil (par défaut : la bannière) */
   cover?: { src: string; position?: string; fit?: 'cover' | 'contain'; bg?: string };
   /** Interface affichée au survol de la vignette, sur la teinte du projet */
@@ -281,6 +315,140 @@ export const projects: Project[] = [
         shots: [
           { src: '/img/weneeds/assistant.webp', ratio: 1.76, alt: 'Assistant Weneeds sur desktop' },
         ],
+      },
+    ],
+  },
+  {
+    slug: 'camille-sketchbook',
+    client: 'Camille’s sketchbook',
+    title: 'Suivi artistique',
+    homeTitle: 'App de suivi artistique sur Claude Code',
+    tagline: 'Une app pour archiver mes dessins et suivre ma progression, conçue et codée avec Claude Code.',
+    year: '2026',
+    tier: 'main',
+    builtWith: 'Claude Code',
+    meta: [
+      { label: 'Rôle', value: 'Product design & développement' },
+      { label: 'Année', value: '2026' },
+      { label: 'Contexte', value: 'Projet perso, conçu et codé en solo' },
+      { label: 'Outils', value: 'Figma, Claude Code, Git' },
+    ],
+    problemLabel: 'Pourquoi je l’ai fait',
+    problem:
+      'Je dessine depuis des années, et le contexte de chaque dessin finit par se perdre : les références, l’humeur, ce que je voulais améliorer.',
+    problemMore:
+      'Je voulais garder une trace de mon travail et voir ma progression dans le temps. Alors j’ai conçu et codé une petite app pour ça, avec Claude Code.',
+    // Bannière composée en code (titre manuscrit + dessins) ; l'image sert d'aperçu ailleurs
+    banner: { src: '/img/sketchbook/landing.webp', custom: 'sketchbook' },
+    cover: { src: '/img/sketchbook/cover.webp' },
+    hover: { src: '/img/sketchbook/page-makima.webp' },
+    colors: { tint: '#EFE7DA', ink: '#6E2A25', soft: '#F4EFE6', deep: '#6E2A25', accent: '#DF6A4C' },
+    steps: [
+      {
+        title: 'L’idée',
+        text: 'Une page par dessin, avec son histoire : sa palette, le mois, le temps passé, la musique, l’ambiance, les inspirations et une note.',
+        layout: 'showcase',
+        shots: [
+          { src: '/img/sketchbook/landing.webp', alt: "Accueil du carnet : un mois par ligne, avec les dessins et la palette du mois", ratio: 1.951, caption: 'L’accueil : un mois par ligne. Au fil des mois, il devient la frise de ma progression.' },
+          { src: '/img/sketchbook/page-makima.webp', alt: 'Page du dessin Makima : le dessin à gauche, sa fiche à droite', ratio: 1.947, caption: 'La fiche d’un dessin : palette, musique, ambiance et inspirations.' },
+        ],
+      },
+      {
+        title: 'Inspirations',
+        text: 'Avant de coder : une maquette Figma, un benchmark et deux apps de référence.',
+        layout: 'mosaic',
+        note: '(Captures des apps One Year et Grug)',
+        maxWidth: 'min(1240px, 90%)',
+        shots: [
+          { src: '/img/sketchbook/inspo-one-year.webp', ratio: 1.917, alt: "Captures de l'app One Year : journal, widget, humeur, confidentialité", caption: 'One Year, pour sa frise calme et personnelle' },
+          { src: '/img/sketchbook/inspo-grug.webp', ratio: 1.778, alt: "Trois écrans de l'app Grug, au trait griffonné", caption: 'Grug, pour son trait griffonné façon doodle', frame: 'outline' },
+        ],
+      },
+      {
+        title: 'Une interface dessinée à la main',
+        text: 'Un trait qui tremble, une police manuscrite, un papier : l’app doit ressembler à un carnet, pas à un dashboard.',
+        layout: 'custom',
+        component: 'sketch-kit',
+        shots: [],
+      },
+      {
+        title: 'Une page, une couleur',
+        text: 'Chaque page prend la couleur de son dessin : le fond et le texte s’adaptent tout seuls, en gardant un contraste fort.',
+        layout: 'custom',
+        component: 'sketch-color',
+        shots: [],
+      },
+      {
+        kicker: 'Focus composant',
+        title: 'Des petits rituels',
+        text: 'Trois composants à tester : lancez la cassette, arrachez une page, entourez une inspiration.',
+        layout: 'custom',
+        component: 'sketch-rituals',
+        shots: [],
+      },
+      {
+        title: 'Un éditeur guidé',
+        text: 'Ajouter un dessin en quelques étapes.',
+        layout: 'custom',
+        component: 'sketch-editor',
+        shots: [],
+      },
+      {
+        title: 'Le rendre partageable',
+        text: 'L’app fonctionne sur mon ordinateur, mais elle est testable dans une démo.',
+        link: { href: 'https://camille-sketchbook.vercel.app', label: 'Tester la démo' },
+        layout: 'split',
+        shots: [{ src: '/img/sketchbook/landing.webp', alt: "Accueil de la version en ligne : « try it! » invite à créer sa page avec le bouton +", frame: 'card' }],
+      },
+      {
+        title: 'Ce que j’ai appris',
+        text: 'Coder moi-même m’a appris à aller au bout de mes intentions de design.',
+        layout: 'list',
+        shots: [],
+        items: [
+          {
+            icon: 'figma',
+            title: 'Partir d’une vraie base de design',
+            text: 'Une maquette Figma (structure, captures, annotations), des inspirations et un benchmark, avant d’ouvrir le terminal. Claude Code part de ce cadre, pas d’une page blanche.',
+          },
+          {
+            icon: 'palette',
+            title: 'Sortir Claude de son style par défaut',
+            text: 'Sans direction, l’IA produit un design générique. En fixant mes règles (couleurs, typo, espacements, ton) et en testant plusieurs palettes et versions, l’interface me ressemble.',
+          },
+          {
+            icon: 'share',
+            title: 'Comprendre la chaîne de production',
+            text: 'Terminal, Git, GitKraken, mise en ligne dans le cloud : je sais comment un design devient un produit en ligne, et comment revenir en arrière.',
+          },
+          {
+            icon: 'heart',
+            title: 'Penser perso et public',
+            text: 'Mon carnet privé et sa version publique n’ont pas les mêmes besoins : qui peut modifier, ce qui est enregistré, ce que le visiteur peut essayer.',
+          },
+          {
+            icon: 'music',
+            title: 'Oser des features nouvelles',
+            text: 'Des musiques avec leurs extraits, un sélecteur de couleur maison, des animations : des choses que je n’avais jamais intégrées.',
+          },
+          {
+            icon: 'spiral',
+            title: 'Mener plusieurs projets en parallèle',
+            text: 'Jongler entre plusieurs projets Claude Code m’a appris à cadrer chaque demande et à valider étape par étape.',
+          },
+        ],
+      },
+      {
+        title: 'Essayer le carnet',
+        text: 'Le carnet est en ligne : feuilletez mes pages, puis créez la vôtre.',
+        layout: 'cta',
+        shots: [],
+        link: {
+          href: 'https://camille-sketchbook.vercel.app',
+          label: 'Ouvrir le carnet',
+          note: 'La suite : des statistiques sur mes palettes, ambiances et outils préférés, puis un « Wrapped » de l’année.',
+          credit: 'Polices : Grug Hand (HandDrawnFont, Jip van der Velde et Michel Elings, handdrawn.software) et Space Mono.',
+        },
       },
     ],
   },

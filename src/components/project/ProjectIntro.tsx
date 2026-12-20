@@ -3,8 +3,10 @@ import { useRef } from 'react';
 import styled from 'styled-components';
 import type { Project } from '../../data/projects';
 import { media, theme } from '../../styles/theme';
+import { ClaudeBadge } from '../ClaudeBadge';
 import { Shot } from '../mockups/Shot';
 import { Reveal } from '../Reveal';
+import { SketchbookBanner } from '../sketchbook/SketchbookBanner';
 import { ScaleIn } from './ScaleIn';
 
 const Banner = styled.div<{ $bg?: string; $contain: boolean; $position: string; $mobilePosition?: string }>`
@@ -35,6 +37,10 @@ const Block = styled.section<{ $bg: string; $ink: string }>`
 `;
 
 const Kicker = styled.p`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
   font-family: ${theme.font.mono};
   font-size: 13px;
   letter-spacing: 0.04em;
@@ -123,6 +129,14 @@ const ProblemText = styled.p`
   letter-spacing: -0.035em;
 `;
 
+const ProblemMore = styled.p`
+  max-width: 52ch;
+  margin-top: clamp(24px, 3vw, 40px);
+  font-size: clamp(1.05rem, 1.35vw, 1.3rem);
+  line-height: 1.5;
+  color: ${theme.color.inkSoft};
+`;
+
 const IntroVisual = styled.div<{ $max?: string }>`
   padding: 0 ${theme.gutter} clamp(80px, 10vw, 160px);
 
@@ -132,34 +146,51 @@ const IntroVisual = styled.div<{ $max?: string }>`
   }
 `;
 
-export function ProjectIntro({ project }: { project: Project }) {
+// Bannière image : légère parallaxe au scroll (sauf image contenue ou mouvement réduit)
+function ImageBanner({ project }: { project: Project }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
-  const { banner, colors } = project;
+  const { banner } = project;
   const contain = banner.fit === 'contain';
 
   return (
+    <Banner
+      ref={ref}
+      $bg={banner.bg}
+      $contain={contain}
+      $position={banner.position ?? 'center'}
+      $mobilePosition={banner.mobilePosition}
+    >
+      <motion.img
+        src={banner.src}
+        alt={`${project.client} — bannière`}
+        style={{ y: reduce || contain ? 0 : y }}
+        fetchPriority="high"
+      />
+    </Banner>
+  );
+}
+
+export function ProjectIntro({ project }: { project: Project }) {
+  const { banner, colors } = project;
+
+  return (
     <>
-      <Banner
-        ref={ref}
-        $bg={banner.bg}
-        $contain={contain}
-        $position={banner.position ?? 'center'}
-        $mobilePosition={banner.mobilePosition}
-      >
-        <motion.img
-          src={banner.src}
-          alt={`${project.client} — bannière`}
-          style={{ y: reduce || contain ? 0 : y }}
-          fetchPriority="high"
-        />
-      </Banner>
+      {banner.custom === 'sketchbook' ? <SketchbookBanner /> : <ImageBanner project={project} />}
 
       <Block $bg={colors.tint} $ink={colors.ink}>
         <Kicker>
-          {project.client} · {project.year}
+          <span>
+            {project.client} · {project.year}
+            {project.builtWith === 'Claude Code' && (
+              <>
+                {' · '}
+                <ClaudeBadge />
+              </>
+            )}
+          </span>
         </Kicker>
         <Title>{project.title}</Title>
         <Tagline>{project.tagline}</Tagline>
@@ -174,9 +205,10 @@ export function ProjectIntro({ project }: { project: Project }) {
       </Block>
 
       <Problem>
-        <Label>Le problème</Label>
+        <Label>{project.problemLabel ?? 'Le problème'}</Label>
         <Reveal>
           <ProblemText>{project.problem}</ProblemText>
+          {project.problemMore && <ProblemMore>{project.problemMore}</ProblemMore>}
         </Reveal>
       </Problem>
 

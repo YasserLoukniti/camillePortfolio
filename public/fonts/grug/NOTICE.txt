@@ -1,0 +1,12 @@
+HandDrawnFont
+Copyright 2026 Jip van der Velde and Michel Elings
+https://handdrawn.software
+
+Required attribution:
+Uses HandDrawnFont by Jip van der Velde and Michel Elings — https://handdrawn.software
+
+Gochi Hand — Copyright 2011 Huerta Tipográfica, SIL Open Font License 1.1.
+
+GrugCarnet-Regular.ttf and GrugCarnet-Medium.ttf are modified versions of Grug Hand:
+accented letters (à â ä é è ê ë î ï ô ö ù û ü ÿ ç œ and their capitals) were added,
+drawn from the font's own strokes (scripts/grug-accents.py).

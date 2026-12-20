@@ -1,62 +1,20 @@
+import type { CSSProperties } from 'react';
 import styled from 'styled-components';
-import type { Project, Shot as ShotData, Step } from '../../data/projects';
+import type { Shot as ShotData } from '../../data/projects';
 import { media, theme } from '../../styles/theme';
 import { Shot } from '../mockups/Shot';
 import { Reveal } from '../Reveal';
+import { Doodle } from '../sketchbook/primitives';
+import { ITEM_ICONS, strokeIcon } from '../sketchbook/sketch';
+import { SketchColor } from '../sketchbook/SketchColor';
+import { SketchEditor } from '../sketchbook/SketchEditor';
+import { SketchKit } from '../sketchbook/SketchKit';
+import { SketchRituals } from '../sketchbook/SketchRituals';
 import { BrandBlock } from './BrandBlock';
 import { Carousel } from './Carousel';
 import { ScaleIn } from './ScaleIn';
-
-interface StepProps {
-  step: Step;
-  label: string;
-  project: Project;
-  flip: boolean;
-}
-
-/* ---------- En-tête commun : petit label mono + la phrase en grand ---------- */
-
-const Label = styled.p`
-  font-family: ${theme.font.mono};
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  opacity: 0.7;
-`;
-
-const Sentence = styled.h2<{ $compact?: boolean }>`
-  margin-top: clamp(14px, 1.6vw, 24px);
-  max-width: 28ch;
-  font-size: ${(p) => (p.$compact ? 'clamp(1.6rem, 2.5vw, 2.6rem)' : 'clamp(1.7rem, 3.4vw, 3.4rem)')};
-  font-weight: 500;
-  line-height: 1.06;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-`;
-
-// Espace insécable avant : ; ! ? pour qu'ils ne se retrouvent jamais seuls en début de ligne
-const frenchSpacing = (text: string) => text.replace(/ ([:;!?])/g, ' $1');
-
-function Head({ label, step, compact }: { label: string; step: Step; compact?: boolean }) {
-  return (
-    <Reveal>
-      <Label>
-        {label} — {step.title}
-      </Label>
-      <Sentence $compact={compact}>{frenchSpacing(step.text)}</Sentence>
-    </Reveal>
-  );
-}
-
-const Pad = styled.section<{ $bg: string; $fg?: string }>`
-  background: ${(p) => p.$bg};
-  color: ${(p) => p.$fg ?? theme.color.ink};
-  padding: clamp(88px, 11vw, 176px) ${theme.gutter};
-  overflow-x: clip;
-`;
-
-const Visuals = styled.div`
-  margin-top: clamp(48px, 6vw, 96px);
-`;
+import { Head, Pad, type StepProps, Visuals } from './StepParts';
+import { frenchSpacing } from './text';
 
 /* ---------- bleed : un très grand visuel, puis une grille de 2 ---------- */
 
@@ -203,6 +161,26 @@ const SplitText = styled.div`
   padding: clamp(64px, 8vw, 128px) ${theme.gutter};
 `;
 
+// Lien sous la phrase d'une section split (ex. « Tester la démo »)
+const DemoLink = styled.a`
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(24px, 2.6vw, 36px);
+  padding: 14px 22px;
+  border-radius: 999px;
+  background: ${theme.color.ink};
+  color: #fff;
+  font-family: ${theme.font.mono};
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+`;
+
 function Split({ step, label, project, flip }: StepProps) {
   return (
     <SplitGrid $flip={flip}>
@@ -213,6 +191,14 @@ function Split({ step, label, project, flip }: StepProps) {
       </Panel>
       <SplitText>
         <Head label={label} step={step} compact />
+        {step.link && (
+          <Reveal delay={0.08}>
+            <DemoLink href={step.link.href} target="_blank" rel="noopener noreferrer">
+              <span className="t">{step.link.label}</span>
+              <span aria-hidden="true">↗</span>
+            </DemoLink>
+          </Reveal>
+        )}
       </SplitText>
     </SplitGrid>
   );
@@ -683,6 +669,211 @@ function Brand({ step, label, project }: StepProps) {
   );
 }
 
+/* ---------- list : enseignements numérotés en grille ---------- */
+
+const ListGrid = styled.ol`
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(36px, 4vw, 64px) clamp(24px, 3vw, 48px);
+  list-style: none;
+
+  ${media.md} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  ${media.sm} {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  li {
+    padding-top: 18px;
+    border-top: 1px solid ${theme.color.line};
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 34px;
+  }
+
+  .ico {
+    width: 34px;
+    height: 34px;
+    color: var(--list-ico);
+    ${strokeIcon};
+    stroke-width: 1.8;
+  }
+
+  .n {
+    font-family: ${theme.font.mono};
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: ${theme.color.inkSoft};
+  }
+
+  h3 {
+    margin-top: 14px;
+    font-size: clamp(1.2rem, 1.5vw, 1.45rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    margin-top: 10px;
+    max-width: 44ch;
+    font-size: 15px;
+    line-height: 1.55;
+    color: ${theme.color.inkSoft};
+  }
+`;
+
+function List({ step, label, project }: StepProps) {
+  return (
+    <Pad $bg={theme.color.paper}>
+      <Head label={label} step={step} />
+      <Visuals>
+        <ListGrid style={{ '--list-ico': project.colors.deep } as CSSProperties}>
+          {(step.items ?? []).map((it, i) => (
+            <li key={it.title}>
+              <Reveal delay={(i % 3) * 0.06}>
+                <div className="top">
+                  {it.icon && ITEM_ICONS[it.icon] ? (
+                    <Doodle className="ico" viewBox={ITEM_ICONS[it.icon].viewBox} paths={ITEM_ICONS[it.icon].paths} />
+                  ) : (
+                    <span />
+                  )}
+                  <span className="n">{String(i + 1).padStart(2, '0')}</span>
+                </div>
+                <h3>{frenchSpacing(it.title)}</h3>
+                <p>{frenchSpacing(it.text)}</p>
+              </Reveal>
+            </li>
+          ))}
+        </ListGrid>
+      </Visuals>
+    </Pad>
+  );
+}
+
+/* ---------- cta : grand lien de fin de page ---------- */
+
+const CtaLink = styled.a`
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25em;
+  font-size: clamp(2.6rem, 8vw, 8rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+
+  .t {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+    transition: background-size 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .arrow {
+    font-weight: 300;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  &:hover .t {
+    background-size: 100% 2px;
+  }
+
+  &:hover .arrow {
+    transform: translate(8px, -8px);
+  }
+`;
+
+const CtaUrl = styled.p`
+  margin-top: 18px;
+  font-family: ${theme.font.mono};
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+`;
+
+const CtaFoot = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: end;
+  margin-top: clamp(72px, 9vw, 144px);
+  padding-top: 20px;
+  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+
+  .note {
+    max-width: 48ch;
+    font-size: 15px;
+    line-height: 1.5;
+    opacity: 0.85;
+  }
+
+  .credit {
+    justify-self: end;
+    max-width: 52ch;
+    font-family: ${theme.font.mono};
+    font-size: 11px;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+    text-align: right;
+    opacity: 0.6;
+  }
+
+  ${media.md} {
+    grid-template-columns: minmax(0, 1fr);
+
+    .credit {
+      justify-self: start;
+      text-align: left;
+    }
+  }
+`;
+
+function Cta({ step, label, project }: StepProps) {
+  const link = step.link;
+  return (
+    <Pad $bg={project.colors.deep} $fg={project.colors.soft}>
+      <Head label={label} step={step} compact />
+      {link && (
+        <Visuals>
+          <Reveal>
+            <CtaLink href={link.href} target="_blank" rel="noopener">
+              <span className="t">{link.label}</span>
+              <span className="arrow" aria-hidden="true">
+                ↗
+              </span>
+            </CtaLink>
+            <CtaUrl>{link.href.replace(/^https:\/\//, '')}</CtaUrl>
+          </Reveal>
+          {(link.note || link.credit) && (
+            <CtaFoot>
+              {link.note && <p className="note">{frenchSpacing(link.note)}</p>}
+              {link.credit && <p className="credit">{link.credit}</p>}
+            </CtaFoot>
+          )}
+        </Visuals>
+      )}
+    </Pad>
+  );
+}
+
+/* ---------- custom : section sur mesure d'un projet ---------- */
+
+const CUSTOM = {
+  'sketch-kit': SketchKit,
+  'sketch-color': SketchColor,
+  'sketch-rituals': SketchRituals,
+  'sketch-editor': SketchEditor,
+};
+
+function Custom(props: StepProps) {
+  const Section = props.step.component && CUSTOM[props.step.component];
+  return Section ? <Section {...props} /> : null;
+}
+
 const LAYOUTS = {
   bleed: Bleed,
   overflow: Overflow,
@@ -694,6 +885,9 @@ const LAYOUTS = {
   duo: Duo,
   showcase: ShowcaseStep,
   results: Results,
+  list: List,
+  cta: Cta,
+  custom: Custom,
 };
 
 export function StepSection(props: StepProps) {

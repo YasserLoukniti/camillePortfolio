@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import { projects, type Project } from '../../data/projects';
 import { media, theme } from '../../styles/theme';
+import { ClaudeBadge } from '../ClaudeBadge';
 import { Reveal } from '../Reveal';
 
 const Section = styled.section`
@@ -109,7 +110,7 @@ const Caption = styled.div`
 
 const Grid = styled.div<{ $cols: number }>`
   display: grid;
-  grid-template-columns: repeat(${(p) => p.$cols}, 1fr);
+  grid-template-columns: repeat(${(p) => p.$cols}, minmax(0, 1fr));
 
   ${media.md} {
     grid-template-columns: 1fr;
@@ -148,9 +149,17 @@ function ProjectTile({ project, aspect, wide = false }: { project: Project; aspe
         <Caption>
           <div>
             <div className="client">
-              {project.client} : {project.title}
+              {project.homeTitle ?? `${project.client} : ${project.title}`}
             </div>
-            <div className="year">{project.year}</div>
+            <div className="year">
+              {project.year}
+              {project.builtWith === 'Claude Code' && (
+                <>
+                  {' · '}
+                  <ClaudeBadge />
+                </>
+              )}
+            </div>
           </div>
           <span className="arrow">→</span>
         </Caption>
@@ -170,8 +179,14 @@ export function WorkGrid() {
         <span>({String(main.length).padStart(2, '0')})</span>
       </Head>
 
+      {/* Deux grands projets en tête, puis une ligne de trois */}
       <Grid $cols={2}>
-        {main.map((p) => (
+        {main.slice(0, 2).map((p) => (
+          <ProjectTile key={p.slug} project={p} aspect="4 / 3" wide />
+        ))}
+      </Grid>
+      <Grid $cols={3}>
+        {main.slice(2).map((p) => (
           <ProjectTile key={p.slug} project={p} aspect="4 / 3" wide />
         ))}
       </Grid>
