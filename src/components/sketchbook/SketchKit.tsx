@@ -1,3 +1,5 @@
+import { useInView, useReducedMotion } from 'framer-motion';
+import { useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { media, theme } from '../../styles/theme';
 import { Head, Pad, type StepProps, Visuals } from '../project/StepParts';
@@ -325,8 +327,6 @@ const Fab = styled.button`
   border: 0;
   background: none;
   cursor: pointer;
-  animation: ${beat} 1.5s ease-in-out infinite;
-  transition: transform 220ms cubic-bezier(0.3, 1.5, 0.5, 1);
 
   &::after {
     content: '';
@@ -336,7 +336,17 @@ const Fab = styled.button`
     border-radius: 50%;
     filter: url(#sk-rough);
     pointer-events: none;
-    animation: ${ring} 1.5s ease-out infinite;
+    opacity: 0;
+  }
+
+  /* Trois battements quand il arrive à l'écran, puis il se pose.
+     Seul le dessin bouge : la zone cliquable reste fixe, sinon le survol clignote. */
+  &[data-on='true'] svg {
+    animation: ${beat} 1.5s ease-in-out 0.3s 3;
+  }
+
+  &[data-on='true']::after {
+    animation: ${ring} 1.5s ease-out 0.3s 3;
   }
 
   svg {
@@ -345,10 +355,12 @@ const Fab = styled.button`
     height: 100%;
     overflow: visible;
     filter: url(#sk-rough) drop-shadow(0 4px 6px rgba(20, 5, 5, 0.3));
+    transition: transform 250ms cubic-bezier(0.3, 1.5, 0.5, 1);
   }
 
-  &:hover {
-    animation-play-state: paused;
+  /* Au survol : il se penche, sans battre */
+  &:hover svg {
+    animation: none;
     transform: rotate(-8deg) scale(1.06);
   }
 `;
@@ -392,6 +404,10 @@ const ICONS: { viewBox: string; paths: string; name: string }[] = [
 ];
 
 export function SketchKit({ step, label, project }: StepProps) {
+  const fabRef = useRef<HTMLButtonElement>(null);
+  const fabSeen = useInView(fabRef, { once: true, amount: 0.8 });
+  const reduce = useReducedMotion();
+
   return (
     <Pad $bg={project.colors.soft}>
       <Head label={label} step={step} />
@@ -505,7 +521,7 @@ export function SketchKit({ step, label, project }: StepProps) {
                   <b>try it!</b>
                   <Doodle viewBox="0 0 44 26" paths={TIP_ARROW} />
                 </Tip>
-                <Fab type="button" aria-label="Le bouton + de l'app (démonstration)">
+                <Fab ref={fabRef} type="button" data-on={fabSeen && !reduce} aria-label="Le bouton + de l'app (démonstration)">
                   <svg viewBox="0 0 64 64" aria-hidden="true">
                     <path d={FAB.blob} fill={SK.bg} />
                     <path d={FAB.outline} fill="none" stroke={SK.bg} strokeWidth="2" strokeLinecap="round" />
