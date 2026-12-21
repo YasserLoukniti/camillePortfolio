@@ -56,7 +56,7 @@ export type StepLayout =
   | 'custom';
 
 /** Sections sur mesure de Camille's sketchbook (composants vivants repris de l'app) */
-export type CustomSection = 'sketch-kit' | 'sketch-color' | 'sketch-rituals' | 'sketch-editor';
+export type CustomSection = 'sketch-kit' | 'sketch-color' | 'sketch-rituals' | 'sketch-editor' | 'sketch-system';
 
 export interface Step {
   title: string;
@@ -76,8 +76,10 @@ export interface Step {
   detailsFirst?: boolean;
   /** Largeur maximale des visuels (mise en page `mosaic`), ex. 'min(1040px, 80%)' */
   maxWidth?: string;
-  /** Chiffres de la mise en page `results` (facultatifs) */
-  stats?: { value: string; label: string }[];
+  /** Chiffres de la mise en page `results` (facultatifs) ; `step` : nom de l'étape du process qu'ils illustrent */
+  stats?: { value: string; label: string; step?: string }[];
+  /** Mots-clés affichés en pastilles (ex. concepts mis en pratique) */
+  tags?: string[];
   /** Mise en page `list` : un titre court + une ou deux phrases par élément */
   items?: { title: string; text: string; icon?: string }[];
   /** Mise en page `cta` : le lien, son texte et une petite mention dessous */
@@ -113,6 +115,8 @@ export interface Project {
   /** Nom affiché sur la vignette de l'accueil, à la place de « client : titre » */
   homeTitle?: string;
   builtWith?: 'Claude Code';
+  /** Lien mis en avant dans l'en-tête, à côté de l'outil (ex. la doc Storybook) */
+  headerLink?: { href: string; label: string };
   /** mobilePosition : cadrage sur mobile, où la bannière est recadrée en hauteur.
    *  custom : bannière composée en code (src sert alors d'aperçu, ex. « Projet suivant ») */
   banner: { src: string; position?: string; mobilePosition?: string; fit?: 'cover' | 'contain'; bg?: string; custom?: 'sketchbook' };
@@ -322,16 +326,17 @@ export const projects: Project[] = [
     slug: 'camille-sketchbook',
     client: 'Camille’s sketchbook',
     title: 'Suivi artistique',
-    homeTitle: 'App de suivi artistique sur Claude Code',
-    tagline: 'Une app pour archiver mes dessins et suivre ma progression, conçue et codée avec Claude Code.',
+    homeTitle: 'App de suivi artistique et son design system',
+    tagline: 'Une app pour archiver mes dessins, codée avec Claude Code et structurée en design system.',
     year: '2026',
     tier: 'main',
     builtWith: 'Claude Code',
+    headerLink: { href: 'https://camille-storybook.vercel.app/?path=/story/introduction--bienvenue', label: 'Design system sur Storybook' },
     meta: [
-      { label: 'Rôle', value: 'Product design & développement' },
+      { label: 'Rôle', value: 'Product design, design system & développement' },
       { label: 'Année', value: '2026' },
       { label: 'Contexte', value: 'Projet perso, conçu et codé en solo' },
-      { label: 'Outils', value: 'Figma, Claude Code, Git' },
+      { label: 'Outils', value: 'Figma, Claude Code, Git, Storybook, Vercel' },
     ],
     problemLabel: 'Pourquoi je l’ai fait',
     problem:
@@ -399,6 +404,37 @@ export const projects: Project[] = [
         link: { href: 'https://camille-sketchbook.vercel.app', label: 'Tester la démo' },
         layout: 'split',
         shots: [{ src: '/img/sketchbook/landing.webp', alt: "Accueil de la version en ligne : « try it! » invite à créer sa page avec le bouton +", frame: 'card' }],
+      },
+      {
+        kicker: 'Focus design system',
+        title: 'Du carnet au design system',
+        text: 'Avec Claude Code, j’ai extrait un design system de l’app.',
+        layout: 'custom',
+        component: 'sketch-system',
+        shots: [
+          {
+            src: '/img/sketchbook/storybook.webp',
+            alt: 'Storybook du carnet : la doc du composant Pastille, avec sa règle d’usage, ses trois variantes et un aperçu à tester',
+            caption: 'Composant Pastille : règle d’usage, variantes et propriétés à tester.',
+          },
+        ],
+        stats: [
+          { step: 'Audit', value: '128', label: 'valeurs remplacées par une échelle de 6 paliers (4 à 24 px)' },
+          { step: 'Tokens', value: '4', label: 'familles : couleurs, espacements, coins, contour tremblé' },
+          { step: 'Composants', value: '3', label: 'composants (pastille, bouton, icônes) et 21 icônes, documentés dans Storybook' },
+          { step: 'Vérification', value: '34', label: 'pages de documentation dans Storybook' },
+        ],
+        tags: [
+          'Design tokens',
+          'Composants & variantes',
+          'Règles d’usage',
+          'Thème dynamique',
+          'Documentation vivante',
+          'Refactoring sans régression',
+          'Accessibilité',
+          'Pilotage d’un agent IA',
+        ],
+        link: { href: 'https://camille-storybook.vercel.app/?path=/story/introduction--bienvenue', label: 'Explorer le Storybook' },
       },
       {
         title: 'Ce que j’ai appris',

@@ -46,6 +46,22 @@ const Kicker = styled.p`
   letter-spacing: 0.04em;
 `;
 
+// Lien de l'en-tête (ex. la doc Storybook) : une pastille au contour fin
+const HeaderLink = styled.a`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+`;
+
 const Title = styled.h1`
   margin-top: clamp(16px, 2vw, 28px);
   font-size: clamp(3.4rem, 10vw, 10.5rem);
@@ -186,6 +202,12 @@ export function ProjectIntro({ project }: { project: Project }) {
             {project.client} · {project.year}
           </span>
           {project.builtWith === 'Claude Code' && <ClaudeBadge />}
+          {project.headerLink && (
+            <HeaderLink href={project.headerLink.href} target="_blank" rel="noopener noreferrer">
+              {project.headerLink.label}
+              <span aria-hidden="true">↗</span>
+            </HeaderLink>
+          )}
         </Kicker>
         <Title>{project.title}</Title>
         <Tagline>{project.tagline}</Tagline>

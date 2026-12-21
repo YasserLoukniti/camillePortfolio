@@ -10,6 +10,7 @@ import { SketchColor } from '../sketchbook/SketchColor';
 import { SketchEditor } from '../sketchbook/SketchEditor';
 import { SketchKit } from '../sketchbook/SketchKit';
 import { SketchRituals } from '../sketchbook/SketchRituals';
+import { SketchSystem } from '../sketchbook/SketchSystem';
 import { BrandBlock } from './BrandBlock';
 import { Carousel } from './Carousel';
 import { ScaleIn } from './ScaleIn';
@@ -867,6 +868,7 @@ const CUSTOM = {
   'sketch-color': SketchColor,
   'sketch-rituals': SketchRituals,
   'sketch-editor': SketchEditor,
+  'sketch-system': SketchSystem,
 };
 
 function Custom(props: StepProps) {
