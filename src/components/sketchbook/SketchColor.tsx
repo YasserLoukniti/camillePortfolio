@@ -4,26 +4,31 @@ import styled from 'styled-components';
 import { media, theme } from '../../styles/theme';
 import { Head, Pad, type StepProps, Visuals } from '../project/StepParts';
 import { Reveal } from '../Reveal';
-import { Doodle } from './primitives';
 import { PAGES, pageImg } from './pages';
-import { ARROW, contrast, edgeFor, glyphOf, handFill, inkFor, rulePath, SK, strokeIcon } from './sketch';
+import { contrast, edgeFor, glyphOf, handFill, inkFor, SK } from './sketch';
 
 /*
- * « Une page, une couleur » : une page du carnet, en grand. Le dessin d'abord, sa fiche à côté.
+ * « Une page, une couleur » : une page du carnet, comme une capture de l'app.
  * Le fond prend la couleur du dessin ; l'encre et les traits sont calculés en direct avec
  * l'algorithme de l'app (même teinte, plus foncée ou plus claire, jusqu'au contraste voulu).
- * En bas de la fiche, discrets : le contraste obtenu et un petit navigateur.
- * Sans interaction, les dessins défilent seuls tant que la section est à l'écran.
+ * Sous la capture, dans le style du portfolio : les boutons pour changer de dessin
+ * et le contraste obtenu. Sans interaction, les dessins défilent seuls tant que la section est à l'écran.
  */
 
 const T = '520ms cubic-bezier(.2,.8,.2,1)';
 
-// La page : le fond du dessin, l'encre calculée, les traits plus doux
+const Wrap = styled.div`
+  max-width: 980px;
+  margin: 0 auto;
+`;
+
+// La capture : le fond du dessin, l'encre calculée, les traits plus doux
 const Page = styled.div`
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 64px);
-  padding: clamp(20px, 3.4vw, 56px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: center;
+  padding: clamp(18px, 2.6vw, 40px);
   border-radius: clamp(10px, 1.2vw, 16px);
   background: var(--f-bg);
   color: var(--f-ink);
@@ -31,8 +36,10 @@ const Page = styled.div`
     background-color ${T},
     color ${T};
 
-  ${media.md} {
-    grid-template-columns: minmax(0, 1fr);
+  ${media.sm} {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
   }
 `;
 
@@ -63,38 +70,44 @@ const Art = styled.div`
   }
 `;
 
-const Side = styled.div`
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(28px, 3vw, 48px);
-  font-family: ${SK.mono};
-`;
-
 const Fiche = styled.div`
   display: grid;
-  gap: clamp(18px, 2vw, 28px);
+  gap: clamp(14px, 1.8vw, 24px);
+  font-family: ${SK.mono};
 
   h3 {
     font-family: ${SK.hand};
-    font-size: clamp(2.2rem, 4.2vw, 4rem);
+    font-size: clamp(1.7rem, 3.2vw, 3rem);
     font-weight: 700;
     line-height: 1;
     ${handFill};
   }
 
   .meta {
-    margin-top: 12px;
-    font-size: 14px;
+    margin-top: 10px;
+    font-size: 13px;
   }
 
   .sec {
     display: grid;
-    gap: 10px;
+    gap: 8px;
   }
 
   .h {
-    font-size: 13px;
+    font-size: 12px;
+  }
+
+  ${media.sm} {
+    gap: 12px;
+
+    .meta {
+      margin-top: 6px;
+      font-size: 11px;
+    }
+
+    .mood {
+      display: none;
+    }
   }
 `;
 
@@ -104,11 +117,21 @@ const Swatches = styled.div`
   gap: 8px;
 
   i {
-    width: clamp(26px, 2.4vw, 34px);
-    height: clamp(26px, 2.4vw, 34px);
+    width: 26px;
+    height: 26px;
     border-radius: 8px 10px 7px 9px;
     box-shadow: inset 0 0 0 2px var(--f-edge);
     transition: background-color ${T};
+  }
+
+  ${media.sm} {
+    gap: 5px;
+
+    i {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px 7px 5px 6px;
+    }
   }
 `;
 
@@ -122,8 +145,8 @@ const Pills = styled.div`
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 14px;
-    font-size: 13.5px;
+    padding: 5px 12px;
+    font-size: 12.5px;
   }
 
   > span::before {
@@ -138,136 +161,136 @@ const Pills = styled.div`
 
   .g {
     font-family: ${SK.hand};
-    font-size: 16px;
+    font-size: 15px;
   }
 `;
 
-// Bas de la fiche : un trait tracé à la main, le contraste, le navigateur
-const Foot = styled.div`
-  display: grid;
-  gap: 16px;
-
-  .rule {
-    width: 100%;
-    height: 8px;
-    fill: none;
-    stroke: var(--f-edge);
-    stroke-width: 2;
-    stroke-linecap: round;
-    transition: stroke ${T};
-  }
-`;
-
-const Row = styled.div`
+// Sous la capture, dans le registre du portfolio : navigation à gauche, contraste à droite
+const Bar = styled.div`
   display: flex;
-  justify-content: flex-end;
-`;
-
-// Le contraste : un bloc de la fiche comme palette et mood, avec le ratio en grand
-const A11y = styled.div`
-  display: grid;
-  gap: 10px;
-
-  .ratio {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px 14px;
-  }
-
-  b {
-    font-family: ${SK.hand};
-    font-size: clamp(1.8rem, 2.6vw, 2.4rem);
-    font-weight: 700;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-    ${handFill};
-  }
-
-  .badge {
-    position: relative;
-    padding: 6px 14px;
-    font-size: 13.5px;
-  }
-
-  .badge::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border: 2px solid var(--f-edge);
-    border-radius: ${SK.br};
-    filter: url(#sk-rough);
-    transition: border-color ${T};
-  }
-
-  .pair {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
-  }
-
-  .pair i {
-    width: 16px;
-    height: 16px;
-    border-radius: 4px 5px 4px 5px;
-    box-shadow: inset 0 0 0 1.5px var(--f-edge);
-    transition: background-color ${T};
-  }
-
-  .dots {
-    display: inline-flex;
-    gap: 3px;
-  }
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+  margin-top: clamp(16px, 2vw, 24px);
 `;
 
 const Nav = styled.div`
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
+  gap: 10px;
 
   button {
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: 48px;
+    height: 48px;
     padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    cursor: pointer;
+    border: 1px solid ${theme.color.ink};
     border-radius: 50%;
-    transition: transform 200ms ${SK.ease};
+    background: ${theme.color.paper};
+    color: ${theme.color.ink};
+    cursor: pointer;
+    transition:
+      background-color 200ms,
+      color 200ms;
   }
 
   button:hover {
-    transform: translateX(var(--nudge));
+    background: ${theme.color.ink};
+    color: ${theme.color.paper};
   }
 
   button:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
+    outline: 2px solid ${theme.color.ink};
+    outline-offset: 3px;
   }
 
   svg {
-    width: 30px;
-    ${strokeIcon};
-    stroke-width: 2.6;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
-  .next svg {
-    transform: scaleX(-1);
+  .what {
+    display: grid;
+    margin-left: 8px;
+    line-height: 1.35;
   }
 
-  .count {
-    min-width: 5ch;
-    text-align: center;
+  .what b {
+    font-weight: 500;
+  }
+
+  .what span {
+    font-family: ${theme.font.mono};
+    font-size: 12px;
+    color: ${theme.color.inkSoft};
   }
 `;
 
-const pad2 = (n: number) => String(n).padStart(2, '0');
+const Contrast = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  .dots {
+    display: flex;
+  }
+
+  .dots i {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px ${theme.color.paper}, inset 0 0 0 1px ${theme.color.line};
+    transition: background-color ${T};
+  }
+
+  .dots i + i {
+    margin-left: -10px;
+  }
+
+  .txt {
+    display: grid;
+    line-height: 1.35;
+  }
+
+  .val {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: ${theme.color.ink};
+    color: ${theme.color.paper};
+    font-family: ${theme.font.mono};
+    font-size: 11px;
+    font-weight: 400;
+  }
+
+  .sub {
+    font-family: ${theme.font.mono};
+    font-size: 12px;
+    color: ${theme.color.inkSoft};
+  }
+`;
+
+const Arrow = ({ flip }: { flip?: boolean }) => (
+  <svg viewBox="0 0 18 18" aria-hidden="true" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
+    <path d="M15 9H3M8 4 3 9l5 5" />
+  </svg>
+);
+
+const pad2 = (k: number) => String(k).padStart(2, '0');
 
 export function SketchColor({ step, label }: StepProps) {
   const [i, setI] = useState(0);
@@ -322,14 +345,13 @@ export function SketchColor({ step, label }: StepProps) {
       <Head label={label} step={step} />
       <Visuals ref={box}>
         <Reveal>
-          <Page style={{ '--f-bg': page.bg, '--f-ink': colors.ink, '--f-edge': colors.edge } as CSSProperties}>
-            <Art onPointerDown={down} onPointerUp={up} onPointerCancel={() => (swipe.current = null)}>
-              {PAGES.map((p, k) => (
-                <img key={p.key} src={pageImg(p.key)} alt={k === i ? p.title : ''} data-on={k === i} loading="lazy" decoding="async" />
-              ))}
-            </Art>
-
-            <Side>
+          <Wrap>
+            <Page style={{ '--f-bg': page.bg, '--f-ink': colors.ink, '--f-edge': colors.edge } as CSSProperties}>
+              <Art onPointerDown={down} onPointerUp={up} onPointerCancel={() => (swipe.current = null)}>
+                {PAGES.map((p, k) => (
+                  <img key={p.key} src={pageImg(p.key)} alt={k === i ? p.title : ''} data-on={k === i} loading="lazy" decoding="async" />
+                ))}
+              </Art>
               <Fiche>
                 <div>
                   <h3>{page.title.toLowerCase()}</h3>
@@ -345,7 +367,7 @@ export function SketchColor({ step, label }: StepProps) {
                     ))}
                   </Swatches>
                 </div>
-                <div className="sec">
+                <div className="sec mood">
                   <span className="h">mood</span>
                   <Pills>
                     {page.moods.map((m) => (
@@ -358,42 +380,42 @@ export function SketchColor({ step, label }: StepProps) {
                     ))}
                   </Pills>
                 </div>
-                <A11y aria-live="polite">
-                  <span className="h">contraste</span>
-                  <div className="ratio">
-                    <b>{colors.ratio.toFixed(1).replace('.', ',')}:1</b>
-                    {level && <span className="badge">WCAG {level}</span>}
-                  </div>
-                  <span className="pair">
-                    <span className="dots" aria-hidden="true">
-                      <i style={{ background: colors.ink }} />
-                      <i style={{ background: page.bg }} />
-                    </span>
-                    encre {colors.ink.toLowerCase()} sur fond {page.bg.toLowerCase()}
-                  </span>
-                </A11y>
               </Fiche>
+            </Page>
 
-              <Foot>
-                <svg className="rule" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true">
-                  <path d={rulePath(5)} />
-                </svg>
-                <Row>
-                  <Nav role="group" aria-label="Changer de dessin">
-                    <button type="button" className="prev" style={{ '--nudge': '-3px' } as CSSProperties} aria-label="Dessin précédent" onClick={() => go(-1)}>
-                      <Doodle viewBox="6 8 38 32" paths={ARROW} />
-                    </button>
-                    <span className="count" aria-hidden="true">
-                      {pad2(i + 1)} / {pad2(n)}
-                    </span>
-                    <button type="button" className="next" style={{ '--nudge': '3px' } as CSSProperties} aria-label="Dessin suivant" onClick={() => go(1)}>
-                      <Doodle viewBox="6 8 38 32" paths={ARROW} />
-                    </button>
-                  </Nav>
-                </Row>
-              </Foot>
-            </Side>
-          </Page>
+            <Bar>
+              <Nav role="group" aria-label="Changer de dessin">
+                <button type="button" aria-label="Dessin précédent" onClick={() => go(-1)}>
+                  <Arrow />
+                </button>
+                <button type="button" aria-label="Dessin suivant" onClick={() => go(1)}>
+                  <Arrow flip />
+                </button>
+                <span className="what" aria-live="polite">
+                  <b>{page.title}</b>
+                  <span>
+                    dessin {pad2(i + 1)} / {pad2(n)}
+                  </span>
+                </span>
+              </Nav>
+
+              <Contrast>
+                <span className="dots" aria-hidden="true">
+                  <i style={{ background: page.bg }} />
+                  <i style={{ background: colors.ink }} />
+                </span>
+                <span className="txt">
+                  <span className="val">
+                    Contraste {colors.ratio.toFixed(1).replace('.', ',')}:1
+                    {level && <span className="badge">WCAG {level}</span>}
+                  </span>
+                  <span className="sub">
+                    texte {colors.ink.toLowerCase()} calculé sur {page.bg.toLowerCase()}
+                  </span>
+                </span>
+              </Contrast>
+            </Bar>
+          </Wrap>
         </Reveal>
       </Visuals>
     </Pad>
