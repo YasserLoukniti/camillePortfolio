@@ -27,3 +27,12 @@ dist-ssr
 .env
 .env.local
 .env.production
+
+# Identifiants locaux
+googleCnx.txt
+
+# Images sources (non utilisées par le site, versions optimisées dans public/img)
+public/projects/
+
+# Config locale Claude Code
+.claude/
