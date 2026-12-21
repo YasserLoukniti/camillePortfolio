@@ -422,7 +422,7 @@ export const projects: Project[] = [
           { step: 'Audit', value: '~650', label: 'espacements écrits un par un dans le code' },
           { step: 'Tokens', value: '4', label: 'familles : couleurs, espacements, coins, contour tremblé' },
           { step: 'Composants', value: '3', label: 'composants (pastille, bouton, icônes) et 21 icônes, documentés dans Storybook' },
-          { step: 'Vérification', value: '34', label: 'pages de documentation dans Storybook' },
+          { step: 'Vérification', value: '0 px', label: 'changé à l’écran, comparé avant / après' },
         ],
         tags: [
           'Design tokens',
