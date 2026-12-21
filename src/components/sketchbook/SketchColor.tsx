@@ -1,41 +1,29 @@
 import { useReducedMotion } from 'framer-motion';
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { media, theme } from '../../styles/theme';
 import { Head, Pad, type StepProps, Visuals } from '../project/StepParts';
 import { Reveal } from '../Reveal';
+import { Doodle } from './primitives';
 import { PAGES, pageImg } from './pages';
-import { contrast, edgeFor, glyphOf, handFill, inkFor, SK } from './sketch';
+import { ARROW, contrast, edgeFor, glyphOf, handFill, inkFor, rulePath, SK, strokeIcon } from './sketch';
 
 /*
- * « Une page, une couleur » : on choisit un dessin, la page prend sa couleur.
- * L'encre (texte) et les traits sont calculés en direct avec l'algorithme de l'app :
- * la même teinte que le fond, plus foncée ou plus claire, jusqu'au contraste voulu.
- * À droite, le résultat qui compte : le contraste obtenu et son niveau WCAG.
+ * « Une page, une couleur » : une page du carnet, en grand. Le dessin d'abord, sa fiche à côté.
+ * Le fond prend la couleur du dessin ; l'encre et les traits sont calculés en direct avec
+ * l'algorithme de l'app (même teinte, plus foncée ou plus claire, jusqu'au contraste voulu).
+ * En bas de la fiche, discrets : le contraste obtenu et un petit navigateur.
  * Sans interaction, les dessins défilent seuls tant que la section est à l'écran.
  */
 
 const T = '520ms cubic-bezier(.2,.8,.2,1)';
 
-// Deux colonnes : la page à gauche, l'accessibilité à droite
-const Stage = styled.div`
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: clamp(16px, 2vw, 28px);
-  align-items: stretch;
-
-  ${media.md} {
-    grid-template-columns: minmax(0, 1fr);
-  }
-`;
-
 // La page : le fond du dessin, l'encre calculée, les traits plus doux
 const Page = styled.div`
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
-  gap: clamp(20px, 2.6vw, 40px);
-  align-items: center;
-  padding: clamp(20px, 2.6vw, 40px);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+  padding: clamp(20px, 3.4vw, 56px);
   border-radius: clamp(10px, 1.2vw, 16px);
   background: var(--f-bg);
   color: var(--f-ink);
@@ -43,17 +31,16 @@ const Page = styled.div`
     background-color ${T},
     color ${T};
 
-  /* Sur téléphone : le dessin en petit à côté de sa fiche, pour que le contraste se voie vite */
-  ${media.sm} {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
-    gap: 16px;
-    padding: 16px;
+  ${media.md} {
+    grid-template-columns: minmax(0, 1fr);
   }
 `;
 
 const Art = styled.div`
   position: relative;
   aspect-ratio: 1;
+  touch-action: pan-y;
+  user-select: none;
 
   img {
     position: absolute;
@@ -64,6 +51,7 @@ const Art = styled.div`
     border-radius: ${SK.br};
     opacity: 0;
     transform: scale(0.985);
+    pointer-events: none;
     transition:
       opacity 420ms ease,
       transform 520ms ${SK.ease};
@@ -75,49 +63,38 @@ const Art = styled.div`
   }
 `;
 
+const Side = styled.div`
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(28px, 3vw, 48px);
+  font-family: ${SK.mono};
+`;
+
 const Fiche = styled.div`
   display: grid;
-  gap: clamp(14px, 1.6vw, 22px);
-  font-family: ${SK.mono};
+  gap: clamp(18px, 2vw, 28px);
 
   h3 {
     font-family: ${SK.hand};
-    font-size: clamp(1.9rem, 3vw, 2.8rem);
+    font-size: clamp(2.2rem, 4.2vw, 4rem);
     font-weight: 700;
     line-height: 1;
     ${handFill};
   }
 
   .meta {
-    margin-top: 8px;
-    font-size: 13px;
+    margin-top: 12px;
+    font-size: 14px;
   }
 
   .sec {
     display: grid;
-    gap: 8px;
+    gap: 10px;
   }
 
   .h {
-    font-size: 12px;
-    opacity: 0.85;
-  }
-
-  ${media.sm} {
-    gap: 12px;
-
-    h3 {
-      font-size: 1.6rem;
-    }
-
-    .meta {
-      margin-top: 6px;
-      font-size: 11px;
-    }
-
-    .mood {
-      display: none;
-    }
+    font-size: 13px;
   }
 `;
 
@@ -127,21 +104,11 @@ const Swatches = styled.div`
   gap: 8px;
 
   i {
-    width: 26px;
-    height: 26px;
+    width: clamp(26px, 2.4vw, 34px);
+    height: clamp(26px, 2.4vw, 34px);
     border-radius: 8px 10px 7px 9px;
     box-shadow: inset 0 0 0 2px var(--f-edge);
     transition: background-color ${T};
-  }
-
-  ${media.sm} {
-    gap: 5px;
-
-    i {
-      width: 18px;
-      height: 18px;
-      border-radius: 5px 7px 5px 6px;
-    }
   }
 `;
 
@@ -155,8 +122,8 @@ const Pills = styled.div`
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 5px 12px;
-    font-size: 12.5px;
+    padding: 6px 14px;
+    font-size: 13.5px;
   }
 
   > span::before {
@@ -171,190 +138,153 @@ const Pills = styled.div`
 
   .g {
     font-family: ${SK.hand};
-    font-size: 15px;
+    font-size: 16px;
   }
 `;
 
-// Le panneau accessibilité : registre du portfolio (Geist, filets fins)
-const Panel = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: clamp(18px, 2vw, 26px);
-  padding: clamp(20px, 2.4vw, 36px);
-  border: 1px solid ${theme.color.line};
-  border-radius: clamp(10px, 1.2vw, 16px);
+// Bas de la fiche : un trait tracé à la main, le contraste, le navigateur
+const Foot = styled.div`
+  display: grid;
+  gap: 16px;
 
-  .lbl {
-    font-family: ${theme.font.mono};
-    font-size: 12px;
-    letter-spacing: 0.04em;
-    color: ${theme.color.inkSoft};
+  .rule {
+    width: 100%;
+    height: 8px;
+    fill: none;
+    stroke: var(--f-edge);
+    stroke-width: 2;
+    stroke-linecap: round;
+    transition: stroke ${T};
   }
 `;
 
-const Ratio = styled.div`
+const Row = styled.div`
   display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 8px 16px;
+  justify-content: flex-end;
+`;
+
+// Le contraste : un bloc de la fiche comme palette et mood, avec le ratio en grand
+const A11y = styled.div`
+  display: grid;
+  gap: 10px;
+
+  .ratio {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
 
   b {
-    font-size: clamp(56px, 6vw, 96px);
-    font-weight: 500;
-    line-height: 0.85;
-    letter-spacing: -0.04em;
+    font-family: ${SK.hand};
+    font-size: clamp(1.8rem, 2.6vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1;
     font-variant-numeric: tabular-nums;
+    ${handFill};
   }
 
   .badge {
-    margin-bottom: 4px;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: ${theme.color.ink};
-    color: #fff;
-    font-family: ${theme.font.mono};
-    font-size: 12px;
+    position: relative;
+    padding: 6px 14px;
+    font-size: 13.5px;
   }
-`;
 
-// Échelle de contraste 1 → 21, seuils AA (4,5) et AAA (7)
-const Meter = styled.div`
-  position: relative;
-  height: 46px;
-  font-family: ${theme.font.mono};
-  font-size: 11px;
-  color: ${theme.color.inkSoft};
-
-  .track {
+  .badge::before {
+    content: '';
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 10px;
-    height: 6px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #e8e4de 0 17.5%, #d8d3cb 17.5% 30%, ${theme.color.ink} 30%);
-    opacity: 0.9;
+    inset: 0;
+    border: 2px solid var(--f-edge);
+    border-radius: ${SK.br};
+    filter: url(#sk-rough);
+    transition: border-color ${T};
   }
 
-  .tick {
-    position: absolute;
-    top: 4px;
-    width: 1px;
-    height: 18px;
-    background: ${theme.color.ink};
-  }
-
-  .tick span {
-    position: absolute;
-    top: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    white-space: nowrap;
-  }
-
-  .dot {
-    position: absolute;
-    top: 3px;
-    width: 20px;
-    height: 20px;
-    margin-left: -10px;
-    border-radius: 50%;
-    border: 3px solid #fff;
-    box-shadow: 0 0 0 1px ${theme.color.line}, 0 2px 6px rgba(0, 0, 0, 0.18);
-    transition:
-      left ${T},
-      background-color ${T};
-  }
-`;
-
-const Pair = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  font-family: ${theme.font.mono};
-  font-size: 12px;
-
-  div {
+  .pair {
     display: flex;
     align-items: center;
     gap: 10px;
+    font-size: 13px;
   }
 
-  i {
-    flex: none;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    box-shadow: inset 0 0 0 1px ${theme.color.line};
+  .pair i {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px 5px 4px 5px;
+    box-shadow: inset 0 0 0 1.5px var(--f-edge);
     transition: background-color ${T};
   }
 
-  .k {
-    display: block;
-    color: ${theme.color.inkSoft};
+  .dots {
+    display: inline-flex;
+    gap: 3px;
   }
 `;
 
-const Rail = styled.div`
+const Nav = styled.div`
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: auto;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 
-  /* Sur téléphone : les huit dessins tiennent sur une ligne, sans défilement */
-  ${media.sm} {
+  button {
     display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 6px;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: transform 200ms ${SK.ease};
+  }
 
-    > button {
-      width: 100%;
-    }
+  button:hover {
+    transform: translateX(var(--nudge));
+  }
+
+  button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 30px;
+    ${strokeIcon};
+    stroke-width: 2.6;
+  }
+
+  .next svg {
+    transform: scaleX(-1);
+  }
+
+  .count {
+    min-width: 5ch;
+    text-align: center;
   }
 `;
 
-const Thumb = styled.button<{ $on: boolean }>`
-  flex: none;
-  width: clamp(40px, 3.4vw, 50px);
-  aspect-ratio: 1;
-  padding: 0;
-  border: 0;
-  border-radius: 9px;
-  background: none;
-  cursor: pointer;
-  outline-offset: 4px;
-  box-shadow: ${(p) => (p.$on ? `0 0 0 2px #fff, 0 0 0 4px ${theme.color.ink}` : 'none')};
-  opacity: ${(p) => (p.$on ? 1 : 0.55)};
-  transition:
-    opacity 250ms,
-    box-shadow 250ms;
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 9px;
-  }
-
-  &:hover {
-    opacity: 1;
-  }
-`;
+const pad2 = (n: number) => String(n).padStart(2, '0');
 
 export function SketchColor({ step, label }: StepProps) {
   const [i, setI] = useState(0);
   const [auto, setAuto] = useState(true);
   const [inView, setInView] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const swipe = useRef<number | null>(null);
   const reduce = useReducedMotion();
   const page = PAGES[i];
+  const n = PAGES.length;
 
   const colors = useMemo(() => {
     const ink = inkFor(page.bg);
     return { ink, edge: edgeFor(page.bg), ratio: contrast(page.bg, ink) };
   }, [page.bg]);
 
-  // Défilement automatique : seulement à l'écran, jusqu'au premier clic
+  // Défilement automatique : seulement à l'écran, jusqu'au premier geste
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -365,30 +295,41 @@ export function SketchColor({ step, label }: StepProps) {
 
   useEffect(() => {
     if (!auto || !inView || reduce) return;
-    const t = window.setInterval(() => setI((n) => (n + 1) % PAGES.length), 2800);
+    const t = window.setInterval(() => setI((k) => (k + 1) % n), 3600);
     return () => window.clearInterval(t);
-  }, [auto, inView, reduce]);
+  }, [auto, inView, reduce, n]);
 
-  const pick = (n: number) => {
+  const go = (d: number) => {
     setAuto(false);
-    setI(n);
+    setI((k) => (k + d + n) % n);
+  };
+
+  // Glisser le dessin pour passer au suivant (téléphone)
+  const down = (e: PointerEvent) => {
+    swipe.current = e.clientX;
+  };
+  const up = (e: PointerEvent) => {
+    if (swipe.current === null) return;
+    const dx = e.clientX - swipe.current;
+    swipe.current = null;
+    if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
   };
 
   const level = colors.ratio >= 7 ? 'AAA' : colors.ratio >= 4.5 ? 'AA' : '';
-  const pos = (r: number) => `${((Math.min(r, 21) - 1) / 20) * 100}%`;
 
   return (
     <Pad $bg={theme.color.paper}>
       <Head label={label} step={step} />
       <Visuals ref={box}>
         <Reveal>
-          <Stage>
-            <Page style={{ '--f-bg': page.bg, '--f-ink': colors.ink, '--f-edge': colors.edge } as CSSProperties}>
-              <Art>
-                {PAGES.map((p, n) => (
-                  <img key={p.key} src={pageImg(p.key)} alt={n === i ? p.title : ''} data-on={n === i} loading="lazy" decoding="async" />
-                ))}
-              </Art>
+          <Page style={{ '--f-bg': page.bg, '--f-ink': colors.ink, '--f-edge': colors.edge } as CSSProperties}>
+            <Art onPointerDown={down} onPointerUp={up} onPointerCancel={() => (swipe.current = null)}>
+              {PAGES.map((p, k) => (
+                <img key={p.key} src={pageImg(p.key)} alt={k === i ? p.title : ''} data-on={k === i} loading="lazy" decoding="async" />
+              ))}
+            </Art>
+
+            <Side>
               <Fiche>
                 <div>
                   <h3>{page.title.toLowerCase()}</h3>
@@ -399,12 +340,12 @@ export function SketchColor({ step, label }: StepProps) {
                 <div className="sec">
                   <span className="h">palette</span>
                   <Swatches>
-                    {page.palette.map((c, n) => (
-                      <i key={n} style={{ background: c }} />
+                    {page.palette.map((c, k) => (
+                      <i key={k} style={{ background: c }} />
                     ))}
                   </Swatches>
                 </div>
-                <div className="sec mood">
+                <div className="sec">
                   <span className="h">mood</span>
                   <Pills>
                     {page.moods.map((m) => (
@@ -417,50 +358,42 @@ export function SketchColor({ step, label }: StepProps) {
                     ))}
                   </Pills>
                 </div>
+                <A11y aria-live="polite">
+                  <span className="h">contraste</span>
+                  <div className="ratio">
+                    <b>{colors.ratio.toFixed(1).replace('.', ',')}:1</b>
+                    {level && <span className="badge">WCAG {level}</span>}
+                  </div>
+                  <span className="pair">
+                    <span className="dots" aria-hidden="true">
+                      <i style={{ background: colors.ink }} />
+                      <i style={{ background: page.bg }} />
+                    </span>
+                    encre {colors.ink.toLowerCase()} sur fond {page.bg.toLowerCase()}
+                  </span>
+                </A11y>
               </Fiche>
-            </Page>
 
-            <Panel aria-live="polite">
-              <span className="lbl">Contraste du texte</span>
-              <Ratio>
-                <b>{colors.ratio.toFixed(1).replace('.', ',')}:1</b>
-                {level && <span className="badge">WCAG {level}</span>}
-              </Ratio>
-              <Meter aria-hidden="true">
-                <div className="track" />
-                <div className="tick" style={{ left: pos(4.5) }}>
-                  <span>AA</span>
-                </div>
-                <div className="tick" style={{ left: pos(7) }}>
-                  <span>AAA</span>
-                </div>
-                <div className="dot" style={{ left: pos(colors.ratio), background: colors.ink }} />
-              </Meter>
-              <Pair>
-                <div>
-                  <i style={{ background: page.bg }} />
-                  <span>
-                    <span className="k">fond</span>
-                    {page.bg.toLowerCase()}
-                  </span>
-                </div>
-                <div>
-                  <i style={{ background: colors.ink }} />
-                  <span>
-                    <span className="k">encre calculée</span>
-                    {colors.ink.toLowerCase()}
-                  </span>
-                </div>
-              </Pair>
-              <Rail role="group" aria-label="Choisir un dessin">
-                {PAGES.map((p, n) => (
-                  <Thumb key={p.key} type="button" $on={n === i} aria-pressed={n === i} aria-label={p.title} onClick={() => pick(n)}>
-                    <img src={pageImg(p.key)} alt="" loading="lazy" decoding="async" />
-                  </Thumb>
-                ))}
-              </Rail>
-            </Panel>
-          </Stage>
+              <Foot>
+                <svg className="rule" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true">
+                  <path d={rulePath(5)} />
+                </svg>
+                <Row>
+                  <Nav role="group" aria-label="Changer de dessin">
+                    <button type="button" className="prev" style={{ '--nudge': '-3px' } as CSSProperties} aria-label="Dessin précédent" onClick={() => go(-1)}>
+                      <Doodle viewBox="6 8 38 32" paths={ARROW} />
+                    </button>
+                    <span className="count" aria-hidden="true">
+                      {pad2(i + 1)} / {pad2(n)}
+                    </span>
+                    <button type="button" className="next" style={{ '--nudge': '3px' } as CSSProperties} aria-label="Dessin suivant" onClick={() => go(1)}>
+                      <Doodle viewBox="6 8 38 32" paths={ARROW} />
+                    </button>
+                  </Nav>
+                </Row>
+              </Foot>
+            </Side>
+          </Page>
         </Reveal>
       </Visuals>
     </Pad>
