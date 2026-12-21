@@ -413,7 +413,7 @@ export const projects: Project[] = [
         component: 'sketch-system',
         shots: [
           {
-            src: '/img/sketchbook/storybook.webp',
+            src: '/img/sketchbook/storybook-docs.webp',
             alt: 'Storybook du carnet : la doc du composant Pastille, avec sa règle d’usage, ses trois variantes et un aperçu à tester',
             caption: 'Composant Pastille : règle d’usage, variantes et propriétés à tester.',
           },

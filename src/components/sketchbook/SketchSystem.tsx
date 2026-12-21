@@ -169,7 +169,7 @@ export function SketchSystem({ step, label, project }: StepProps) {
                 rel="noopener noreferrer"
                 aria-label="Ouvrir le Storybook du carnet (nouvel onglet)"
               >
-                <img src={shot.src} alt={shot.alt} loading="lazy" decoding="async" width={2400} height={1213} />
+                <img src={shot.src} alt={shot.alt} loading="lazy" decoding="async" width={2400} height={1246} />
               </Capture>
               {shot.caption && <Caption>{shot.caption}</Caption>}
             </ScaleIn>
