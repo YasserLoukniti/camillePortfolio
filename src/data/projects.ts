@@ -419,7 +419,7 @@ export const projects: Project[] = [
           },
         ],
         stats: [
-          { step: 'Audit', value: '128', label: 'valeurs remplacées par une échelle de 6 paliers (4 à 24 px)' },
+          { step: 'Audit', value: '~650', label: 'espacements écrits un par un dans le code' },
           { step: 'Tokens', value: '4', label: 'familles : couleurs, espacements, coins, contour tremblé' },
           { step: 'Composants', value: '3', label: 'composants (pastille, bouton, icônes) et 21 icônes, documentés dans Storybook' },
           { step: 'Vérification', value: '34', label: 'pages de documentation dans Storybook' },
